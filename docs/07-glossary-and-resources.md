@@ -59,5 +59,6 @@
 - RAGAS: RAG evaluation metrics (docs.ragas.io)
 - LangChain and LlamaIndex: orchestration and retrieval frameworks
 - OpenAI Agents SDK and Google ADK: agent loops with tool use
+- Model Context Protocol (MCP): open standard for connecting models to tools and data; see chapter 8 (modelcontextprotocol.io)
 
 Pick one resource and build something small with it. Reading about RAG teaches less than one afternoon of making retrieval fail and fixing it.
