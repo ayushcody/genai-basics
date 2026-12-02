@@ -21,11 +21,12 @@ You only need basic programming knowledge (any language). The code examples use 
 5. [Evaluation and safety: knowing whether it works](docs/05-evaluation-and-safety.md)
 6. [Fine-tuning: teaching the model new behavior](docs/06-fine-tuning.md)
 7. [Glossary and further resources](docs/07-glossary-and-resources.md)
+8. [The model landscape: picking models and keeping up](docs/08-model-landscape.md)
 
 Runnable examples live in [examples/](examples/).
 
 ## Suggested path
 
-Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it.
+Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
 
 After reading, run the examples in [examples/](examples/) and modify them. Changing a working example teaches faster than reading another chapter.
