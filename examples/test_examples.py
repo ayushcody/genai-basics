@@ -37,6 +37,8 @@ fake_client.embeddings.create.side_effect = fake_embed_create
 
 with patch("openai.OpenAI", return_value=fake_client):
     import simple_rag
+    import structured_output
+    import tool_agent
 
 
 def test_chunking():
@@ -83,8 +85,64 @@ def test_basic_chat_runs_without_temperature():
     assert "temperature" not in fake_client.chat.completions.create.call_args.kwargs
 
 
+def test_calculate_accepts_arithmetic():
+    assert tool_agent.calculate("(12 * 8) + 5") == "101"
+    assert tool_agent.calculate("10 / 4") == "2.5"
+
+
+def test_calculate_rejects_non_math():
+    for bad in ["__import__('os').system('id')", "open('x')", "a + 1"]:
+        try:
+            tool_agent.calculate(bad)
+        except (ValueError, SyntaxError):
+            pass
+        else:
+            raise AssertionError(f"accepted {bad!r}")
+
+
+def test_run_tool_unknown_and_error():
+    assert "unknown tool" in tool_agent.run_tool("nope", {})
+    assert tool_agent.run_tool("calculate", {"expression": "1+"}).startswith("error:")
+
+
+def test_agent_loop_runs_tool_then_answers():
+    tool_call = MagicMock()
+    tool_call.id = "call_1"
+    tool_call.function.name = "calculate"
+    tool_call.function.arguments = '{"expression": "2+2"}'
+    first = MagicMock(tool_calls=[tool_call], content=None)
+    second = MagicMock(tool_calls=None, content="The answer is 4.")
+    fake_client.chat.completions.create.side_effect = [
+        MagicMock(choices=[MagicMock(message=first)]),
+        MagicMock(choices=[MagicMock(message=second)]),
+    ]
+    out = tool_agent.agent_loop("what is 2+2?")
+    assert out == "The answer is 4."
+    sent = fake_client.chat.completions.create.call_args.kwargs["messages"]
+    tool_msgs = [m for m in sent if isinstance(m, dict) and m.get("role") == "tool"]
+    assert tool_msgs and tool_msgs[0]["content"] == "4"
+    assert fake_client.chat.completions.create.call_args.kwargs["tools"] is tool_agent.TOOLS
+    fake_client.chat.completions.create.side_effect = None
+
+
+def test_structured_output_parses_schema_reply():
+    fake_resp = MagicMock()
+    fake_resp.choices = [MagicMock(message=MagicMock(
+        content='{"name": "Priya Nair", "email": null, "phone": null, "company": null}'))]
+    fake_client.chat.completions.create.return_value = fake_resp
+    contact = structured_output.extract_contact("Priya Nair")
+    assert contact == {"name": "Priya Nair", "email": None, "phone": None, "company": None}
+    call = fake_client.chat.completions.create.call_args
+    assert call.kwargs["response_format"] is structured_output.CONTACT_SCHEMA
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
+    test_calculate_accepts_arithmetic()
+    test_calculate_rejects_non_math()
+    test_run_tool_unknown_and_error()
+    test_agent_loop_runs_tool_then_answers()
+    test_structured_output_parses_schema_reply()
     test_chunking()
     test_cosine_similarity()
     test_retrieve_orders_by_relevance()
