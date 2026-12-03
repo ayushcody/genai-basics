@@ -20,6 +20,8 @@ The scripts use the OpenAI Python client. You can point them at an OpenAI-compat
 | `simple_rag.py` | The full RAG pipeline (chunk, embed, retrieve, answer) with no vector DB | 3 |
 | `tool_agent.py` | A function-calling agent loop: tool schemas, think-act-observe, step limits | 4 |
 | `structured_output.py` | JSON schema responses: reliable structured data instead of prose | 2 |
+| `embedding_search.py` | Vectors, cosine similarity, keyword plus vector ranking merged with reciprocal rank fusion; runs offline with no key | 9 |
+| `retry_with_backoff.py` | Retry transient errors with exponential backoff and jitter; no dependencies | 10 |
 | `test_examples.py` | Offline tests for the example logic, using mocked API responses (run `python test_examples.py`) | 5 |
 
 Run them, then break them: drop the context instruction, remove a chunk. Watching a working example fail teaches more than a second reading.
