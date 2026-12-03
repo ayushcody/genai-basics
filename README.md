@@ -22,6 +22,8 @@ You only need basic programming knowledge (any language). The code examples use 
 6. [Fine-tuning: teaching the model new behavior](docs/06-fine-tuning.md)
 7. [Glossary and further resources](docs/07-glossary-and-resources.md)
 8. [The model landscape: picking models and keeping up](docs/08-model-landscape.md)
+9. [Embeddings and search: how machines compare meaning](docs/09-embeddings-and-search.md)
+10. [Production habits: cost, latency and failure](docs/10-production-habits.md)
 
 Runnable examples live in [examples/](examples/).
 
