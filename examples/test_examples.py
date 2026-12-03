@@ -136,6 +136,60 @@ def test_structured_output_parses_schema_reply():
     assert call.kwargs["response_format"] is structured_output.CONTACT_SCHEMA
 
 
+def test_embedding_search_finds_relevant_doc():
+    import embedding_search
+    hits = embedding_search.search("when is the library open", top_k=1)
+    assert hits == ["The library is open from 9 am to 6 pm on weekdays."]
+    hits = embedding_search.search("how many books can I borrow", top_k=1)
+    assert hits == ["Students can borrow up to 5 books for two weeks."]
+    assert embedding_search.cosine([1, 0], [1, 0]) == 1.0
+    assert embedding_search.cosine([1, 0], [0, 1]) == 0.0
+    assert embedding_search.cosine([0, 0], [1, 1]) == 0.0
+
+
+def test_reciprocal_rank_fusion_merges_lists():
+    import embedding_search
+    merged = embedding_search.reciprocal_rank_fusion([[2, 0, 1], [0, 2]])
+    assert merged[:2] == [0, 2] or merged[:2] == [2, 0]
+    assert set(merged) == {0, 1, 2}
+    assert merged[-1] == 1
+
+
+def test_retry_recovers_and_gives_up():
+    import retry_with_backoff as rb
+    waits = []
+    state = {"n": 0}
+
+    def flaky():
+        state["n"] += 1
+        if state["n"] < 3:
+            raise rb.TransientError("busy")
+        return "ok"
+
+    assert rb.retry(flaky, attempts=4, sleep=waits.append) == "ok"
+    assert state["n"] == 3 and len(waits) == 2 and waits[1] > waits[0]
+
+    def always_fails():
+        raise rb.TransientError("down")
+
+    try:
+        rb.retry(always_fails, attempts=2, sleep=lambda s: None)
+        assert False, "should have raised"
+    except rb.TransientError:
+        pass
+
+    def bad_request():
+        state["n"] += 1
+        raise ValueError("invalid")
+
+    state["n"] = 0
+    try:
+        rb.retry(bad_request, attempts=4, sleep=lambda s: None)
+        assert False, "should have raised"
+    except ValueError:
+        assert state["n"] == 1
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -147,4 +201,7 @@ if __name__ == "__main__":
     test_cosine_similarity()
     test_retrieve_orders_by_relevance()
     test_answer_builds_grounded_prompt()
+    test_embedding_search_finds_relevant_doc()
+    test_reciprocal_rank_fusion_merges_lists()
+    test_retry_recovers_and_gives_up()
     print("ALL TESTS PASSED")
