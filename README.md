@@ -24,6 +24,8 @@ You only need basic programming knowledge (any language). The code examples use 
 8. [The model landscape: picking models and keeping up](docs/08-model-landscape.md)
 9. [Embeddings and search: how machines compare meaning](docs/09-embeddings-and-search.md)
 10. [Production habits: cost, latency and failure](docs/10-production-habits.md)
+11. [Voice AI: speech in, speech out](docs/11-voice-ai.md)
+12. [Guarding agent actions: policy checks before tools run](docs/12-guarding-agent-actions.md)
 
 Runnable examples live in [examples/](examples/).
 
