@@ -190,6 +190,34 @@ def test_retry_recovers_and_gives_up():
         assert state["n"] == 1
 
 
+def test_voice_latency_budget_and_end_of_turn():
+    import voice_latency as vl
+    total, slowest = vl.latency_budget({"a": 100, "b": 300, "c": 50})
+    assert total == 450 and slowest == "b"
+    frames = [0.5] * 10 + [0.02] * 40
+    assert vl.end_of_turn(frames, silence_ms=200) == 19
+    assert vl.end_of_turn(frames, silence_ms=600) == 39
+    assert vl.end_of_turn(frames, silence_ms=2000) is None
+    assert vl.end_of_turn([0.02] * 30) is None
+    try:
+        vl.latency_budget({})
+        assert False, "should have raised"
+    except ValueError:
+        pass
+
+
+def test_tool_policy_decisions():
+    import tool_policy as tp
+    log = []
+    assert tp.check("read_note", {"name": "todo"}, log=log)[0] == "allow"
+    assert tp.check("read_note", {"name": "../x"}, log=log)[0] == "deny"
+    assert tp.check("send_email", {"to": "a@b.c"}, log=log)[0] == "needs_approval"
+    assert tp.check("send_email", {"to": "a@b.c"}, approved=True, log=log)[0] == "allow"
+    assert tp.check("transfer", {"amount": 5000}, approved=True, log=log)[0] == "deny"
+    assert tp.check("nope", {}, log=log)[0] == "deny"
+    assert len(log) == 6 and log[-1]["reason"] == "unknown tool"
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -204,4 +232,6 @@ if __name__ == "__main__":
     test_embedding_search_finds_relevant_doc()
     test_reciprocal_rank_fusion_merges_lists()
     test_retry_recovers_and_gives_up()
+    test_voice_latency_budget_and_end_of_turn()
+    test_tool_policy_decisions()
     print("ALL TESTS PASSED")
