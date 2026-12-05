@@ -1,0 +1,161 @@
+<html><body style="margin:0;width:1280px;height:720px;background:#F4F2EC;font-family:Helvetica,Arial,sans-serif;position:relative;overflow:hidden">
+<canvas id="c" width="1280" height="720" style="position:absolute;left:0;top:0"></canvas><div id="ov"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const R=0xE8261A,K=0x141414;
+const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+r.setClearColor(0xF4F2EC);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
+const sc=new T.Scene();sc.fog=new T.Fog(0xF4F2EC,24,64);
+const cam=new T.PerspectiveCamera(36,1280/720,.1,200);
+sc.add(new T.HemisphereLight(0xffffff,0xb9b4a6,1.0));
+const L=new T.DirectionalLight(0xffffff,2.6);L.position.set(-8,14,9);L.castShadow=true;L.shadow.mapSize.set(1024,1024);
+Object.assign(L.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});L.shadow.radius=5;sc.add(L);
+const rim=new T.PointLight(0xff5a3c,60,40);rim.position.set(6,4,-6);sc.add(rim);
+const fl=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0xE9E6DD,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const grid=new T.GridHelper(120,60,0xbdb8aa,0xd0ccc0);grid.position.y=.01;sc.add(grid);
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.25,...o});
+const ink=M(K,{roughness:.25,metalness:.4}),red=M(R,{roughness:.25,metalness:.2}),wh=M(0xf7f5ef,{roughness:.4,metalness:0}),gr=M(0x555555),steel=M(0xb8bcc2,{roughness:.2,metalness:.9});
+const A=(m,x=0,y=0,z=0)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m;};
+function tex(txt,bg,fg,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;let f=fs;x.font=`bold ${f}px Helvetica,Arial`;while(txt&&x.measureText(txt).width>w*.88&&f>12){f-=3;x.font=`bold ${f}px Helvetica,Arial`;}x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+3);const k=new T.CanvasTexture(c);k.anisotropy=4;return k;}
+function chip(txt,w,h,d,bg='#141414',fg='#fff',fs=90){const px=Math.max(64,Math.round(512*h/w));const s=M(0x141414);const f=new T.MeshStandardMaterial({map:tex(txt,bg,fg,512,px,fs),roughness:.4,metalness:.1});return new T.Mesh(new T.BoxGeometry(w,h,d),[s,s,s,s,f,s]);}
+function tube(pts,m=red,rad=.06){const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return A(new T.Mesh(new T.TubeGeometry(cu,40,rad,8),m));}
+function arrow(a,b,m=red,rad=.07){const va=new T.Vector3(...a),vb=new T.Vector3(...b);const d=vb.clone().sub(va);const len=d.length();const g=new T.Group();
+ const sh=new T.Mesh(new T.CylinderGeometry(rad,rad,Math.max(.01,len-.5),10),m);sh.position.y=(len-.5)/2;const hd=new T.Mesh(new T.ConeGeometry(rad*3,.5,12),m);hd.position.y=len-.25;g.add(sh,hd);
+ g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());g.position.copy(va);g.traverse(o=>{o.castShadow=true});sc.add(g);return g;}
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),e=t=>{t=cl(t);return t*t*(3-2*t)};
+const rr=x=>{const v=Math.sin(x*91.7)*43758.5453;return v-Math.floor(v)};
+const sph=(rad,m,x,y,z)=>A(new T.Mesh(new T.SphereGeometry(rad,20,14),m),x,y,z);
+const base=sc.children.slice();
+const SC={};
+// ===== CH9 =====
+SC['9_1']=(t)=>{
+ // 3D axes + clusters
+ arrow([0,0,0],[10,0,0],gr,.04);arrow([0,0,0],[0,7,0],gr,.04);arrow([0,0,0],[0,0,10],gr,.04);
+ const cl_=[[-2,3,2,'#E8261A'],[5,2,-3,'#555555'],[1,5,7,'#141414']];
+ cl_.forEach(([cx,cy,cz],k)=>{for(let i=0;i<26;i++){const a=rr(i+k*40)*6.28,b=rr(i*3+k)*3.14,rad=.4+rr(i*7+k)*1.4;sph(.13,k==0?red:ink,cx+rad*Math.sin(b)*Math.cos(a),cy+rad*Math.cos(b),cz+rad*Math.sin(b)*Math.sin(a));}});
+ const u=e(t*1.5);
+ A(chip('reset my password',4,.9,.4,'#E8261A','#fff',64),-2-1.8,3+1.8+(1-u)*3,2+1.2);
+ A(chip('I forgot my login',4,.9,.4,'#E8261A','#fff',64),-2+1.2,3-1.6,2+2.6-(1-u)*3);
+ A(chip('best pizza in Pune',4.4,.9,.4,'#141414','#fff',64),5,2+2,-3+1.8);
+ arrow([0,0,0],[-2,3,2],red,.06);
+ return ['EMBEDDING SPACE',lerp(-12,12,e(t)),lerp(8,11,e(t)),lerp(20,15,e(t)),0,3,2];};
+SC['9_2']=(t)=>{
+ const ang=t<.33?lerp(0.05,0.05,0):t<.66?lerp(0.05,1.57,e((t-.33)*3)):lerp(1.57,3.0,e((t-.66)*3));
+ const a=[7*Math.cos(0),0,0],b=[7*Math.cos(ang),0,-7*Math.sin(ang)];
+ A(new T.Mesh(new T.CylinderGeometry(7.6,7.6,.1,64),M(0xdedad0,{metalness:0})),0,.05,0);
+ arrow([0,.3,0],[a[0],.3,a[2]],ink,.1);arrow([0,.3,0],[b[0],.3,b[2]],red,.1);
+ const arc=A(new T.Mesh(new T.TorusGeometry(2.4,.07,8,48,ang),M(0x333333)),0,.35,0);arc.rotation.x=Math.PI/2;arc.rotation.z=0;arc.rotation.x=Math.PI/2;arc.scale.set(1,1,1);arc.rotation.order='XYZ';arc.rotation.y=0;arc.rotation.z=0;arc.rotation.x=-Math.PI/2;arc.scale.y=-1;
+ const v=Math.cos(ang);const lab=t<.33?'1.0':t<.66?'0':'-1';
+ A(chip('cos = '+(Math.round(v*10)/10).toFixed(1),4.2,1.2,.5,'#141414','#fff',100),0,2.2,-9);
+ A(chip(t<.33?'SAME WAY':t<.66?'UNRELATED':'OPPOSITE',4.2,.8,.4,'#E8261A','#fff',70),0,.9,-9);
+ return ['COSINE SIMILARITY',lerp(-5,5,e(t)),lerp(14,12,e(t)),lerp(16,19,e(t)),0,0,-4];};
+SC['9_3']=(t)=>{
+ // docs -> chunks -> vectors -> db ; query
+ A(new T.Mesh(new T.BoxGeometry(34,.4,7),ink),0,.2,0);
+ // docs
+ for(let i=0;i<3;i++)A(chip('DOC',2.4,3,.3,'#f7f5ef','#141414',100),-14+i*.6,1.9+i*.1,i*.5-.5);
+ // cutter
+ A(new T.Mesh(new T.BoxGeometry(.4,5,5),red),-9,2.9,0);
+ // chunks traveling
+ const n=9;for(let i=0;i<n;i++){const u=cl(t*2.2-i*.1);const x=lerp(-8,5,e(u));const vec=u>.55;
+  const c=A(chip(vec?'':'chunk',1.9,.9,.8,vec?'#E8261A':'#f7f5ef',vec?'#fff':'#141414',70),x,.9+Math.floor(i/3)*1.0,-1.8+(i%3)*1.8);
+  if(vec){for(let k=0;k<4;k++)A(new T.Mesh(new T.BoxGeometry(.12,.2+rr(i*5+k)*.9,.12),ink),x-.5+k*.35,1.6+Math.floor(i/3)*1.0,-1.8+(i%3)*1.8+.5);} }
+ // DB
+ A(new T.Mesh(new T.CylinderGeometry(3,3,5,32),M(0x2a2a2a)),10,2.9,0);A(new T.Mesh(new T.CylinderGeometry(3.05,3.05,.3,32),red),10,4.4,0);A(new T.Mesh(new T.CylinderGeometry(3.05,3.05,.3,32),red),10,1.6,0);
+ // query
+ const q=e(cl(t*2-1));A(chip('query',2.4,1,.6,'#141414','#fff',80),lerp(-14,10,q),5.5+Math.sin(q*3.14)*2,4.5);
+ if(q>.95)for(let i=0;i<3;i++)A(chip('top '+(i+1),1.7,.7,.5,'#E8261A','#fff',70),10+(i-1)*2.1,7.2,4.5);
+ return ['SEMANTIC SEARCH',lerp(-18,8,e(t)),lerp(10,13,e(t)),lerp(31,29,e(t)),lerp(-4,4,e(t)),2.5,0];};
+SC['9_4']=(t)=>{
+ const mk=(x,hs,m,lab)=>{hs.forEach((h,i)=>{const u=e(cl(t*2-i*.08));A(new T.Mesh(new T.BoxGeometry(2,h*u+.01,2),m),x,(h*u)/2,i*2.6-5.2);});A(chip(lab,4,.9,.4,'#141414','#fff',64),x,.5,6.5);};
+ mk(-9,[1,2.4,3.2,1.6,.8],ink,'KEYWORD');mk(9,[2.8,.9,1.8,3.4,1.1],gr,'EMBEDDING');
+ const f=e(cl(t*2-.9)*1.2);
+ [3.8,3.2,2.6,2.2,1.4].forEach((h,i)=>{A(new T.Mesh(new T.BoxGeometry(2.4,h*f+.01,2.4),red),0,(h*f)/2,i*2.6-5.2);});
+ A(chip('RECIPROCAL RANK FUSION',8.6,1,.4,'#E8261A','#fff',44),0,6.8,0);
+ A(chip('1 / (k + rank)',5,1,.4,'#f7f5ef','#141414',70),0,8.2,0);
+ for(let i=0;i<6;i++){const u=cl(t*2.2-.2-i*.06);tube([[-9+u*0,.5,-4],[-4,3+i*.2,-2],[0,2+i*.1,-4]],M(0x999999),.02);}
+ return ['HYBRID SEARCH',lerp(-6,6,e(t)),lerp(13,15,e(t)),lerp(30,28,e(t)),0,3,0];};
+SC['9_5']=(t)=>{
+ // big blob vs tiny vs right-size; top-3 tray
+ A(new T.Mesh(new T.IcosahedronGeometry(2.6,1),M(0x333333,{roughness:.8})),-11,2.8,0);A(chip('TOO BIG',3.6,.9,.4,'#141414','#fff',70),-11,6.6,0);
+ for(let i=0;i<40;i++)sph(.1,ink,-1+rr(i)*3-1.5+0,.8+rr(i*3)*1.6,rr(i*5)*3-1.5);A(chip('TOO SMALL',4,.9,.4,'#141414','#fff',70),-1,4,0);
+ for(let i=0;i<4;i++)A(chip('',2.2,2.2,.8,'#E8261A','#fff'),9+(i%2)*2.6-1.3,1.2+Math.floor(i/2)*2.4,0);A(chip('JUST RIGHT',4,.9,.4,'#E8261A','#fff',70),9,6.4,0);
+ // measure gauge
+ const g=e(cl(t*1.4-.3));A(new T.Mesh(new T.BoxGeometry(14,.3,1),M(0xcfcabd)),0,-.1,8);A(new T.Mesh(new T.BoxGeometry(14*0.78*g+.01,.5,1.1),red),-7+7*0.78*g,.15,8);
+ A(chip('TOP-3 HIT RATE  '+Math.round(78*g)+'%',8,1.1,.4,'#141414','#fff',54),0,2,8);
+ return ['COMMON MISTAKES',lerp(-7,7,e(t)),lerp(8,10,e(t)),lerp(28,26,e(t)),0,2.2,3];};
+// ===== CH10 =====
+SC['10_1']=(t)=>{
+ A(new T.Mesh(new T.BoxGeometry(30,.4,4),ink),0,.2,0);
+ const core=A(new T.Mesh(new T.IcosahedronGeometry(2.2,2),M(0xE8261A,{roughness:.15,metalness:.6})),0,3,0);core.rotation.y=t*6;
+ for(let i=0;i<8;i++){const u=cl((t*2+i*.12)%1.2);A(chip('in',1.3,.8,.8,'#f7f5ef','#141414',100),lerp(-13,-2.6,cl(u*1.2)),.9,0);}
+ for(let i=0;i<6;i++){const u=cl((t*1.6+i*.15)%1.3);A(chip('out',1.5,.9,.9,'#E8261A','#fff',90),lerp(2.6,13,cl(u*1.1)),.9,0);}
+ // cost meters
+ const ci=e(cl(t*1.5)),co=e(cl(t*1.5-.2));
+ A(new T.Mesh(new T.CylinderGeometry(.8,.8,4*ci+.05,20),ink),-6,2*ci,6);A(new T.Mesh(new T.CylinderGeometry(.8,.8,8*co+.05,20),red),6,4*co,6);
+ A(chip('INPUT',2.6,.8,.4,'#141414','#fff',70),-6,-.6+.5,8);A(chip('OUTPUT costs more',4.6,.8,.4,'#E8261A','#fff',56),6,.5,8);
+ // max tokens wall
+ const w=A(new T.Mesh(new T.BoxGeometry(.4,5,4),M(0x141414)),11,2.5,0);A(chip('MAX TOKENS',3.4,.8,.4,'#141414','#fff',56),11,5.8,0);
+ return ['TOKENS = COST + SPEED',lerp(-10,10,e(t)),lerp(6,9,e(t)),lerp(22,19,e(t)),0,2.5,2];};
+SC['10_2']=(t)=>{
+ // two lanes: batch vs stream, with timeline
+ [[-4.5,false],[4.5,true]].forEach(([z,st])=>{A(new T.Mesh(new T.BoxGeometry(26,.2,3),M(0x2a2a2a)),0,.1,z);
+  A(chip(st?'STREAM':'WAIT, THEN ALL',st?3:5,.9,.4,st?'#E8261A':'#141414','#fff',60),-10,3.4,z);
+  A(new T.Mesh(new T.BoxGeometry(2.8,3.4,3.4),ink),12,1.9,z);
+  if(st){for(let i=0;i<10;i++){const s=i*.07;const u=cl((t-s)*2.2);if(u>0)A(chip('',1.3,.8,.8,'#E8261A','#fff'),lerp(-6,10.4,u),.8,z);}}
+  else{const u=cl((t-.6)*3);const bl=A(chip('FULL ANSWER',6,1.6,1.4,'#141414','#fff',60),lerp(-6,10.4,u),1,z);bl.visible=true;if(t<.6)bl.position.y=-10;}
+ });
+ // clock
+ const ck=A(new T.Mesh(new T.CylinderGeometry(1.6,1.6,.4,32),wh),0,5,-9);ck.rotation.x=Math.PI/2;
+ const h=A(new T.Mesh(new T.BoxGeometry(.15,1.3,.15),red),0,5,-8.7);h.geometry.translate(0,.65,0);h.rotation.z=-t*12;
+ A(chip('first words: 0.5s  vs  at the end',8,.9,.3,'#f7f5ef','#141414',44),0,7.4,-9);
+ return ['STREAMING',lerp(-8,8,e(t)),lerp(7,11,e(t)),lerp(18,16,e(t)),1,1.5,0];};
+SC['10_3']=(t)=>{
+ // gate sorting errors
+ A(new T.Mesh(new T.BoxGeometry(34,.3,6),ink),0,.15,0);
+ const errs=[['429',1],['timeout',1],['500',1],['401',0],['bad req',0]];
+ errs.forEach(([lb,ok],i)=>{const u=cl(t*1.8-i*.12);const z=-4+i*2;const x=lerp(-15,-5,e(cl(u*1.6)));
+  const c=A(chip(lb,2.4,1,.8,ok?'#f7f5ef':'#141414',ok?'#141414':'#fff',70),ok&&u>.62?lerp(-5,0,e((u-.62)*2.6)):(!ok&&u>.62?-5-(u-.62)*4:x),.9+(!ok&&u>.62?(u-.62)*14:0),z);
+  if(!ok&&u>.62){c.rotation.z=(u-.62)*5;}});
+ A(new T.Mesh(new T.BoxGeometry(.5,5,12),M(0x141414)),-5,2.5,0);A(chip('TRANSIENT ONLY',4.4,.8,.4,'#E8261A','#fff',56),-5,5.8,0);
+ // backoff attempts: bars 1s,2s,4s
+ [1,2,4].forEach((s,i)=>{const u=e(cl(t*2.2-.5-i*.3));A(new T.Mesh(new T.BoxGeometry(2,s*1.2*u+.01,2),red),2+i*3.5,(s*1.2*u)/2,0);A(chip(s+'s',1.6,.7,.3,'#141414','#fff',80),2+i*3.5,.4,3);});
+ const f=e(cl(t*2.2-1.5));A(new T.Mesh(new T.BoxGeometry(2.4,2.4,.6),M(0xE8261A)),13.5,1.2+(1-f)*6,0);A(chip('GIVE UP: 4 TRIES',3.4,.8,.4,'#141414','#fff',48),13.5,3.2+(1-f)*6,.6);
+ A(chip('+ JITTER, TIMEOUT ON EVERY CALL',9,.8,.3,'#f7f5ef','#141414',40),5,7.6,0);
+ return ['RETRY WITH BACKOFF',lerp(-12,8,e(t)),lerp(6,11,e(t)),lerp(24,22,e(t)),0,2.5,0];};
+SC['10_4']=(t)=>{
+ // cache vault + log ledger
+ A(new T.Mesh(new T.BoxGeometry(32,.3,10),ink),0,.15,0);
+ const core=A(new T.Mesh(new T.IcosahedronGeometry(1.6,2),M(0x333333,{roughness:.5})),9,2.5,-3);
+ A(new T.Mesh(new T.BoxGeometry(4,4,4),M(0xE8261A)),-4,2.2,-3);A(chip('CACHE',3,.9,.4,'#141414','#fff',70),-4,4.9,-3);
+ for(let i=0;i<4;i++){const u=cl(t*2-i*.2);const hit=i>0;
+  const c=A(chip('same prompt',3.2,.9,.8,'#f7f5ef','#141414',52),lerp(-14,hit?-5.9:6.5,e(u)),.9+(hit?0:0),-3+(hit?0:0));
+  if(hit&&u>.9)c.position.y=-10;}
+ A(chip('skip the call',3.8,.8,.4,'#E8261A','#fff',52),-4,7,-3);
+ // ledger rows
+ const rows=['prompt v7','model','tokens','latency','outcome'];
+ rows.forEach((n,i)=>{const u=e(cl(t*2.2-.5-i*.14));A(chip(n,5.2,.9,.5,i%2?'#E8261A':'#141414','#fff',64),0+0,.8+i*1.15,5+(1-u)*10).rotation.y=0;});
+ A(chip('LOG THIS',3.6,.8,.4,'#f7f5ef','#141414',60),0,7.4,5);
+ return ['CACHE AND LOG',lerp(-12,12,e(t)),lerp(8,11,e(t)),lerp(22,19,e(t)),0,2.5,1];};
+SC['10_5']=(t)=>{
+ // safe with key; env panel; glass house with key bouncing; separate keys
+ A(new T.Mesh(new T.BoxGeometry(5,5,4),M(0x2a2a2a,{metalness:.6})),-10,2.5,0);A(new T.Mesh(new T.TorusGeometry(1,.15,10,24),steel),-10,2.6,2.1);A(chip('ENV VARS',4,.9,.4,'#E8261A','#fff',60),-10,5.9,0);
+ const k=(x,y,z,m=red)=>{const g=new T.Group();const ring=new T.Mesh(new T.TorusGeometry(.5,.14,10,20),m);const sh=new T.Mesh(new T.BoxGeometry(1.6,.22,.22),m);sh.position.x=1;g.add(ring,sh);g.position.set(x,y,z);g.traverse(o=>o.castShadow=true);sc.add(g);return g;};
+ const u=e(cl(t*2));k(lerp(-4,-8.4,u),2.7,2.3);
+ // public repo glass house
+ const gl=A(new T.Mesh(new T.BoxGeometry(8,5,6),new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.22,roughness:0})),4,2.5,0);gl.castShadow=false;
+ A(chip('PUBLIC REPO / FRONT-END',7,.8,.4,'#141414','#fff',46),4,5.8,0);
+ const b=(t*2.5)%1;const kk=k(lerp(12,8.4,Math.min(1,b*1.4)),3+Math.sin(b*9)*.5+(b>.7?(b-.7)*8:0),0,ink);kk.rotation.z=b*4;
+ // separate keys per project
+ [0,1,2].forEach(i=>{const v=e(cl(t*2-.8-i*.2));A(chip('project '+(i+1),3,.8,.5,'#f7f5ef','#141414',52),-4+i*4,.7,8+(1-v)*8);const kg=k(-4+i*4-.4,2.1,8+(1-v)*8,i==1?red:ink);kg.scale.setScalar(.7);});
+ A(chip('ONE KEY PER PROJECT',7,.9,.4,'#E8261A','#fff',50),0,4,8);
+ return ['KEEP KEYS SAFE',lerp(-8,8,e(t)),lerp(7,10,e(t)),lerp(24,21,e(t)),0,2.4,2];};
+window.draw=(ch,n,t,cap,tot)=>{
+ sc.children.slice().forEach(o=>{if(!base.includes(o)){sc.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){[].concat(x.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}});
+ const [tag,cx,cy,cz,lx,ly,lz]=SC[ch+'_'+n](t);
+ const k=ch==10?1.3:1.12;cam.position.set(lx+(cx-lx)*k,ly+(cy-ly)*k*1.05,lz+(cz-lz)*k);cam.lookAt(lx,ly,lz);r.render(sc,cam);
+ document.getElementById('ov').innerHTML=`<div style="position:absolute;left:36px;top:26px;font-size:14px;letter-spacing:2px;font-weight:700;color:#111">GENAI BASICS / CH ${ch} / <span style="color:#E8261A">${tag}</span></div><div style="position:absolute;right:36px;top:26px;font-size:14px;letter-spacing:2px;font-weight:700;color:#E8261A">0${n} / 05</div><div style="position:absolute;left:36px;right:36px;bottom:26px;font-size:30px;font-weight:800;letter-spacing:-.5px;color:#111;line-height:1.15"><span style="background:#F4F2EC;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone">${cap||''}</span></div>`;
+};
+window.ready=true;
+</script></body></html>
