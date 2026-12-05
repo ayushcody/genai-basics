@@ -69,7 +69,7 @@ For document extraction, a simple loop works well:
 3. If validation fails, send the errors back once and ask for a corrected version.
 4. If it still fails, route the document to a human instead of guessing.
 
-The model does the reading. Your code decides what is trusted.
+The model does the reading. Your code decides what is trusted. `examples/extract_validate.py` is a small offline version of this loop.
 
 ## Key takeaways
 
