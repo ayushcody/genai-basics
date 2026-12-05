@@ -23,16 +23,16 @@ The pattern that works in practice is routing:
 
 A task that costs $40 per million output tokens on a flagship might cost $10 on a budget model at 95 percent of the quality for the easy 80 percent of the work. Chapter 5's evaluation habit is what tells you which steps actually need the expensive model.
 
-Also budget for change. Sticker prices move in both directions: Fable 5.2 and GPT-6.2 Astra cut flagship rates by about 20 percent at launch, while Gemini 4 Carbon's introductory price doubled on December 1, 2026. A workflow priced on launch offers can blow its budget a month later.
+Also budget for change. Sticker prices move in both directions: Fable 5.2 and GPT-6.2 Astra cut flagship rates by about 20 percent at launch, while Gemini 4 Carbon's introductory price doubled on December 1, 2026, from $2 / $10 to $4 / $20 per million input / output tokens. A workflow priced on launch offers can blow its budget a month later.
 
 ## Models retire, so do not hardcode them
 
 Models shut down on a schedule:
 
-- OpenAI retired GPT-5 and o3 from the API on December 11, 2026.
-- Claude Sonnet 4.5 retired on November 30, 2026, and Opus 4.5 follows on January 22, 2027.
+- OpenAI removes GPT-5 and o3 (and their mini, nano and pro variants) from the API on December 11, 2026. The notice went out on June 11, 2026, so this is still upcoming if you are reading in early December.
+- Claude Sonnet 4.5 retired on November 30, 2026. Claude Opus 4.5 was deprecated on November 23, 2026 and retires on January 22, 2027 on the Claude API; Amazon Bedrock lists a later date (May 23, 2027), so check your own platform.
 
-If a production workflow still called one of those, it broke that month. The defenses are boring and effective:
+If a production workflow still calls one of these models after its date, it breaks. Deprecation notices name a replacement, but a replacement is not a drop-in swap: for example, OpenAI's "pro" models map to a reasoning setting on the successor, which changes the request shape. The defenses are boring and effective:
 
 1. **Keep the model name in configuration**, never scattered through code. The examples in this repo read `OPENAI_MODEL` from the environment for exactly this reason.
 2. **Wrap the client** so swapping providers is a one-file change, not a rewrite.
@@ -61,8 +61,11 @@ Both stories repeat chapter 4's guardrails from a new angle. Every agent needs a
 - Read official pricing and deprecation pages before budgeting anything.
 - When a new model looks promising, run your eval suite on it before switching. Benchmarks rank models in general; your evals rank them for your task.
 
-## Sources (checked December 2, 2026)
+## Sources (checked December 2, 2026; retirements and Gemini price re-checked December 5, 2026)
 
 - Monthly LLM News December 2026, augusto.digital: release dates, prices, retirements, the California suit and the Siren evaluation (augusto.digital/insights/blogs/monthly-llm-news-december-2026/)
+- OpenAI API deprecations page: the December 11, 2026 shutdown list (developers.openai.com/api/docs/deprecations)
+- Anthropic model deprecations page and the Claude Opus 4.5 deprecation notice: dates and replacement (platform.claude.com/docs/en/about-claude/model-deprecations)
+- Google AI Studio model page for Gemini 4 Carbon: current pricing (aistudio.google.com/docs/models/gemini-4-carbon)
 - ModelTape new releases tracker: independent confirmation of model names and release dates (modeltape.com/new)
 - Model Context Protocol specification changelog, 2026-07-28 revision (modelcontextprotocol.io/specification/2026-07-28/changelog)
