@@ -26,11 +26,13 @@ You only need basic programming knowledge (any language). The code examples use 
 10. [Production habits: cost, latency and failure](docs/10-production-habits.md)
 11. [Voice AI: speech in, speech out](docs/11-voice-ai.md)
 12. [Guarding agent actions: policy checks before tools run](docs/12-guarding-agent-actions.md)
+13. [Reasoning models and multimodal inputs](docs/13-reasoning-and-multimodal.md)
+14. [Capstone: design, build and ship a small GenAI app](docs/14-capstone.md)
 
 Runnable examples live in [examples/](examples/).
 
 ## Suggested path
 
-Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
+Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project, so read it last. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
 
 After reading, run the examples in [examples/](examples/) and modify them. Changing a working example teaches faster than reading another chapter.
