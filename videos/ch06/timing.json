@@ -1,0 +1,181 @@
+{
+ "total": 99.05,
+ "scenes": [
+  {
+   "a": 0,
+   "b": 15.28,
+   "caps": [
+    [
+     0.8,
+     "Prompting changes what the model sees."
+    ],
+    [
+     2.77,
+     "RAG changes what it knows at answer time."
+    ],
+    [
+     5.73,
+     "Fine-tuning changes the model itself:"
+    ],
+    [
+     8.03,
+     "you continue training on your own examples, so its default behavior shifts."
+    ],
+    [
+     12.38,
+     "What it learns is baked into the weights."
+    ]
+   ]
+  },
+  {
+   "a": 15.28,
+   "b": 35.18,
+   "caps": [
+    [
+     15.28,
+     "The workflow has five steps."
+    ],
+    [
+     16.08,
+     "Collect input and ideal-output examples."
+    ],
+    [
+     17.73,
+     "Format them as chat messages in JSONL."
+    ],
+    [
+     19.68,
+     "Split them into train, validation, and test sets."
+    ],
+    [
+     22.53,
+     "Train:"
+    ],
+    [
+     24.03,
+     "hosted APIs return a new model ID, and for open-weight models the standard method is LoRA, which freezes the base weights and learns small low-rank matrices."
+    ],
+    [
+     32.08,
+     "Finally, evaluate on the held-out test set."
+    ]
+   ]
+  },
+  {
+   "a": 35.18,
+   "b": 48.33,
+   "caps": [
+    [
+     35.18,
+     "Fine-tuning is good at consistent format and style, narrow classification at high volume, domain vocabulary, and shorter prompts, since behavior that lives in the model needs no re-explaining."
+    ],
+    [
+     47.08,
+     "Still validate structured output in code."
+    ]
+   ]
+  },
+  {
+   "a": 48.33,
+   "b": 62.78,
+   "caps": [
+    [
+     48.33,
+     "It cannot reliably add facts:"
+    ],
+    [
+     50.58,
+     "a tuned model can still hallucinate."
+    ],
+    [
+     52.78,
+     "It cannot stay current, because its knowledge freezes at training time."
+    ],
+    [
+     56.12,
+     "And it does not replace prompt engineering."
+    ],
+    [
+     60.48,
+     "Get the task working with prompts first."
+    ]
+   ]
+  },
+  {
+   "a": 62.78,
+   "b": 78.12,
+   "caps": [
+    [
+     62.78,
+     "Your dataset decides the result."
+    ],
+    [
+     63.58,
+     "Quality beats quantity:"
+    ],
+    [
+     64.73,
+     "a few dozen consistent, correct examples beat a large sloppy set."
+    ],
+    [
+     68.58,
+     "Keep format and tone consistent, include the awkward cases, and never leak validation or test examples into training, or your evaluation lies."
+    ]
+   ]
+  },
+  {
+   "a": 78.12,
+   "b": 99.05,
+   "caps": [
+    [
+     78.12,
+     "So which one?"
+    ],
+    [
+     78.92,
+     "New or fast-changing task:"
+    ],
+    [
+     79.72,
+     "prompting."
+    ],
+    [
+     80.52,
+     "Private or current knowledge:"
+    ],
+    [
+     81.58,
+     "RAG."
+    ],
+    [
+     82.38,
+     "Consistent format, style, or classification at scale:"
+    ],
+    [
+     85.98,
+     "fine-tuning."
+    ],
+    [
+     86.78,
+     "Knowledge plus strict behavior:"
+    ],
+    [
+     87.58,
+     "both."
+    ],
+    [
+     88.38,
+     "Fine-tune for behavior, RAG for knowledge."
+    ],
+    [
+     91.18,
+     "And plan for maintenance:"
+    ],
+    [
+     91.98,
+     "providers retire base models, so keep your dataset, config, and eval results together."
+    ]
+   ]
+  }
+ ]
+}

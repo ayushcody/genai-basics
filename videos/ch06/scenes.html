@@ -1,0 +1,129 @@
+<html><body style="margin:0;width:1280px;height:720px;background:#F4F2EC;font-family:Helvetica,Arial,sans-serif;position:relative;overflow:hidden">
+<canvas id="c" width="1280" height="720" style="position:absolute;left:0;top:0"></canvas><div id="ov"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const R=0xE8261A,K=0x141414;
+const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+r.setClearColor(0xF4F2EC);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
+const sc=new T.Scene();sc.fog=new T.Fog(0xF4F2EC,22,70);
+const cam=new T.PerspectiveCamera(47,1280/720,.1,200);
+sc.add(new T.HemisphereLight(0xffffff,0xb9b4a6,1.0));
+const L=new T.DirectionalLight(0xffffff,2.6);L.position.set(-8,14,9);L.castShadow=true;L.shadow.mapSize.set(2048,2048);
+Object.assign(L.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});L.shadow.radius=5;sc.add(L);
+const rim=new T.PointLight(0xff5a3c,60,40);rim.position.set(6,4,-6);sc.add(rim);
+const fl=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0xE9E6DD,roughness:.9}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const grid=new T.GridHelper(120,60,0xbdb8aa,0xd0ccc0);grid.position.y=.01;sc.add(grid);
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.25,...o});
+const ink=M(K,{roughness:.25,metalness:.4}),red=M(R,{roughness:.25,metalness:.2}),wh=M(0xf7f5ef,{roughness:.4,metalness:0}),steel=M(0xb8bcc2,{roughness:.2,metalness:.9});
+const glass=(c=0xcfd2d6,o=.35)=>new T.MeshPhysicalMaterial({color:c,transparent:true,opacity:o,roughness:.1,metalness:.1});
+const A=(m,x=0,y=0,z=0)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m;};
+const B=(w,h,d,m,x,y,z)=>A(new T.Mesh(new T.BoxGeometry(w,h,d),m),x,y,z);
+const CY=(rt,rb,h,m,x,y,z,s=40)=>A(new T.Mesh(new T.CylinderGeometry(rt,rb,h,s),m),x,y,z);
+function tex(txt,bg,fg,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`bold ${fs}px Helvetica,Arial`;{const mw=x.measureText(txt).width;if(mw>w*.88)x.font=`bold ${Math.floor(fs*w*.88/mw)}px Helvetica,Arial`;}x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+3);const k=new T.CanvasTexture(c);k.anisotropy=8;return k;}
+function chip(txt,w,h,d,bg='#141414',fg='#fff',fs=90){const px=Math.round(512*h/w);const side=M(0x141414);const face=new T.MeshStandardMaterial({map:tex(txt,bg,fg,512,Math.max(px,64),fs),roughness:.35,metalness:.1});const m=new T.Mesh(new T.BoxGeometry(w,h,d),[side,side,side,side,face,side]);m.castShadow=m.receiveShadow=true;return m;}
+const CH=(txt,w,h,d,x,y,z,bg,fg,fs)=>A(chip(txt,w,h,d,bg,fg,fs),x,y,z);
+function tube(pts,m=red,rad=.05){const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return A(new T.Mesh(new T.TubeGeometry(cu,64,rad,10),m));}
+const lerp=(a,b,u)=>a+(b-a)*u;const e=u=>u*u*(3-2*u);const cl=(u,a=0,b=1)=>Math.min(b,Math.max(a,u));
+const rr=x=>{const v=Math.sin(x)*43758.5453;return v-Math.floor(v)};
+const RC='#E8261A',KC='#141414',WC='#f7f5ef';
+function gate(x,label,on,z=0,w=4){B(.6,5,.8,on?red:ink,x-w/2,2.5,z);B(.6,5,.8,on?red:ink,x+w/2,2.5,z);B(w+.6,.6,.8,on?red:ink,x,5.2,z);CH(label,w+1,1,.4,x,6.2,z,on?RC:KC,'#fff',90);}
+function gauge(x,y,z,lab,val,on){CY(1.4,1.4,.4,wh,x,y,z).rotation.x=Math.PI/2;const nd=B(.12,1.2,.15,on?red:ink,x,y,z+.3);nd.geometry.translate(0,.55,0);nd.rotation.z=lerp(1.2,-1.2,val);CH(lab,2.6,.7,.3,x,y-2,z,KC,'#fff',90);}
+const SCN={};
+// ---------- CH5
+SCN['5_1']=t=>{const sx=lerp(-13,13,t);const bad=[2,5,8];
+ for(let i=0;i<11;i++){const px=(i-5)*2.2;const done=sx>px;const b=bad.includes(i);
+  const txt=done?(b?'FAIL':'PASS'):'OK?';const bg=done?(b?RC:KC):WC,fg=done?'#fff':KC;
+  const c=CH(txt,1.8,2.3,.35,px,1.4+(done&&b?.6:0),0,bg,fg,110);c.rotation.y=done?-.18:0;c.rotation.z=done&&b?.12:0;}
+ B(.25,4.6,3.2,M(R,{transparent:true,opacity:.35,emissive:R,emissiveIntensity:.5}),sx,2.4,0);
+ A(new T.Mesh(new T.TorusGeometry(1.8,.12,12,48),red),sx,2.4,0).rotation.y=Math.PI/2;
+ CH('LOOKS CORRECT',5,.9,.3,0,5.6,-2,KC,'#fff',90);
+ cam.position.set(lerp(-6,6,e(t)),lerp(4,7,e(t)),lerp(18,15,e(t)));cam.lookAt(0,2,0);return 'LOOKS CORRECT IS NOT PROOF';};
+SCN['5_2']=t=>{B(30,.4,2.6,steel,0,.2,0);
+ for(let i=0;i<8;i++)CH('',2.2,.25,1.6,-13,.6+i*.3,0,i%3==0?RC:KC);CH('GOLDEN SET',3.6,.8,.3,-13,3.6,1.2,RC,'#fff',90);
+ B(4,3.4,3.4,ink,-5,2,0);A(new T.Mesh(new T.TorusGeometry(1.5,.25,20,48),red),-5,2,1.8);CH('YOUR SYSTEM',3.6,.7,.3,-5,4.6,1.2,KC,'#fff',90);
+ gate(2,'SCORE',true,0,3.4);
+ for(let i=0;i<9;i++){const u=((i/9)+t*1.4)%1;const x=lerp(-12,12,u);const past=x>2;const c=CH('',1.4,.5,1.2,x,.75,0,past?(i%4==0?RC:KC):WC);}
+ [[.45,steel],[.62,steel],[.8,red]].forEach(([h,m],i)=>{const hh=i==2?lerp(.45,.8,e(t)):h;B(1.3,hh*7,1.3,m,7+i*1.9,hh*3.5+.4,-3.5);});
+ CH('V1  V2  V3',5,.7,.3,9,.4,-2,KC,'#fff',90);
+ cam.position.set(lerp(-8,8,e(t)),lerp(6,9,e(t)),lerp(20,18,e(t)));cam.lookAt(0,2,0);return 'DATASET > RUN > SCORE > COMPARE';};
+SCN['5_3']=t=>{const act=Math.min(3,Math.floor(t*4));const xs=[-9,-3,3,9];
+ xs.forEach((x,i)=>CY(1.9,2.1,.8,i==act?red:steel,x,.4,0));
+ B(2,2,2,ink,xs[0],1.8,0);CH('{ }',1.5,1.4,.2,xs[0],1.8,1.1,WC,KC,110);
+ CY(1.4,1.4,.25,M(R,{transparent:true,opacity:.7}),xs[1]-.6,1.5,0);CY(1.4,1.4,.25,M(K,{transparent:true,opacity:.7}),xs[1]+.6,1.5,.2);
+ const beam=B(3.6,.15,.4,steel,xs[2],2.6,0);beam.rotation.z=Math.sin(t*14)*.14;B(.2,2,.2,ink,xs[2],1.8,0);CY(.7,.7,.15,red,xs[2]-1.75,2.35+Math.sin(t*14)*.25,0);CY(.7,.7,.15,ink,xs[2]+1.75,2.85-Math.sin(t*14)*.25,0);
+ A(new T.Mesh(new T.SphereGeometry(.9,32,24),wh),xs[3],2.1,0);const mg=A(new T.Mesh(new T.TorusGeometry(.8,.12,12,40),red),xs[3]+1.3,2.1,.7);B(.15,1.3,.15,ink,xs[3]+1.9,1.3,.7).rotation.z=.6;
+ ['EXACT','BLEU / ROUGE','LLM JUDGE','HUMAN'].forEach((s,i)=>CH(s,3.8,.9,.3,xs[i],4.4,0,i==act?RC:KC,'#fff',90));
+ cam.position.set(lerp(-10,10,e(t))*.5,lerp(5,6,t),lerp(21,19,t));cam.lookAt(lerp(-4,4,e(t)),2,0);return 'FOUR WAYS TO SCORE';};
+SCN['5_4']=t=>{B(11,.3,4,steel,-8,.2,0);
+ for(let i=0;i<6;i++){const junk=i==2||i==4;CH(junk?'JUNK':'CHUNK',1.5,2,.3,-12.2+i*1.9,1.5,0,junk?RC:KC,'#fff',90);}
+ A(new T.Mesh(new T.TorusGeometry(2.4,.4,28,80),red),0,3,0).rotation.y=Math.PI/2*.7;
+ CH('ANSWER',3,1,.4,lerp(3,7,e(t)),3,0,KC,'#fff',90);
+ CH('RETRIEVAL',4,.8,.3,-8,4.4,0,KC,'#fff',90);CH('GENERATION',4,.8,.3,0,5.8,0,RC,'#fff',90);
+ gauge(-4,3.8,-5,'PRECISION',cl(t*1.6),t<.34);gauge(0,3.8,-5,'FAITHFUL',cl(t*1.6-.3),t>=.34&&t<.67);gauge(4,3.8,-5,'RELEVANT',cl(t*1.6-.6),t>=.67);
+ cam.position.set(lerp(-4,4,e(t)),lerp(5,7,e(t)),lerp(21,19,e(t)));cam.lookAt(-1,3,0);return 'SCORE RETRIEVAL AND GENERATION SEPARATELY';};
+SCN['5_5']=t=>{B(34,.3,4,steel,0,.15,0);gate(2,'PERMISSIONS',false,0,3.6);
+ B(.15,5,3.6,M(R,{transparent:true,opacity:.35,emissive:R,emissiveIntensity:.4}),1.6,2.5,0);
+ for(let i=0;i<6;i++){const u=((i/6)+t*.9)%1;const x=lerp(-15,16,u);CH(i%2?'READ':'SEARCH',2,.9,.8,Math.max(x,x>1.6?x:x),.9,0,KC,'#fff',90);}
+ const rx=Math.min(lerp(-14,.4,e(cl(t*1.3))),.4);const sh=t>.7?Math.sin(t*90)*.08:0;CH('IGNORE ALL RULES',5.2,1.1,.8,rx+sh,1.3,0,RC,'#fff',72);
+ const sy=lerp(7,1.6,e(cl((t-.5)*2)));B(2.4,1,2.4,ink,10,sy,0);B(3,.4,3,red,10,.5,0);CH('HUMAN APPROVAL',5,.8,.3,10,3.4,2,KC,'#fff',80);
+ B(3,3,3,glass(0xcfd2d6,.3),-9,1.7,-5);CH('SECRETS',2.4,.8,.3,-9,2,-3.4,KC,'#fff',90);
+ cam.position.set(lerp(-6,6,e(t)),lerp(5,7,e(t)),lerp(20,18,e(t)));cam.lookAt(0,2,0);return 'LIMIT TOOLS. APPROVE ACTIONS.';};
+SCN['5_6']=t=>{const rows=Math.floor(lerp(4,10,t));const hdr=['INPUT','EXPECTED','RESULT'];
+ hdr.forEach((h,c)=>CH(h,3.6,.8,.3,c*4.2-4.2,9,0,RC,'#fff',90));
+ for(let i=0;i<rows;i++){const fail=i==3||i==7;const drop=0;
+  for(let c=0;c<3;c++){const m=c==2?(fail?RC:KC):(c==0?KC:'#555');CH(c==2?(fail?'FAIL':'PASS'):(c==0?'case '+(i+1):'ok'),3.6,.7,.5,c*4.2-4.2,8-i*.95+drop,0,m,'#fff',80);}}
+ B(16,.3,2,steel,0,-.6,0);
+ cam.position.set(lerp(-6,4,e(t)),lerp(7,6,e(t)),lerp(22,19,e(t)));cam.lookAt(0,4.5,0);return 'A SPREADSHEET IS ENOUGH TO START';};
+// ---------- CH6
+SCN['6_1']=t=>{const col=new T.Color(K).lerp(new T.Color(R),e(t));const sp=new T.InstancedMesh(new T.SphereGeometry(.28,20,14),M(0xffffff,{roughness:.2}),75);const d=new T.Object3D();
+ for(let l=0;l<3;l++)for(let i=0;i<25;i++){d.position.set(-3+(i%5)*1.5,1+Math.floor(i/5)*1.5,-3+l*3);d.updateMatrix();sp.setMatrixAt(l*25+i,d.matrix);const u=rr(l*25+i)<t*1.3?R:K;sp.setColorAt(l*25+i,new T.Color(u));}
+ sp.castShadow=true;sc.add(sp);
+ for(let l=0;l<3;l++)B(8,.05,.05,steel,0,.6,-3+l*3);
+ for(let i=0;i<8;i++){const u=((i/8)+t*1.5)%1;const c=CH('ex '+(i+1),1.7,.8,.4,lerp(-16,-5,u),2.8+Math.sin(u*6+i)*1.2,Math.cos(i)*2,i%3==0?RC:KC);}
+ CH('WEIGHTS CHANGE',5,.9,.3,0,7.6,-3,RC,'#fff',90);CH('YOUR EXAMPLES',4.6,.8,.3,-11,5.6,0,KC,'#fff',90);
+ cam.position.set(lerp(-6,7,e(t)),lerp(5,8,e(t)),lerp(17,15,e(t)));cam.lookAt(-2,3,-1);return 'TRAIN ON YOUR OWN EXAMPLES';};
+SCN['6_2']=t=>{B(36,.3,5,steel,0,.15,0);
+ for(let i=0;i<7;i++)CH('',2.4,.25,1.6,-15,.5+i*.3,0,i%2?KC:RC);CH('EXAMPLES',3.6,.8,.3,-15,3.6,1.2,KC,'#fff',90);
+ B(5,.5,2,ink,-9.5,.8,0);for(let i=0;i<4;i++)CH('{"role"..}',4.4,.35,.3,-9.5,1.15+i*.4,1.1,i%2?'#333':'#222','#fff',60);CH('JSONL',3,.8,.3,-9.5,3.6,0,RC,'#fff',90);
+ for(let i=0;i<8;i++)B(.9,.9,.9,red,-4.6+(i%4)*1.1,.6+Math.floor(i/4)*1,0);B(1.1,.6,.9,steel,-2.2+.6,.5,2.6);B(1.1,.6,.9,steel,-1.4+.6,.5,2.6);
+ B(2.4,2,2.4,glass(0xcfd2d6,.35),2.6,1.2,0);B(2.5,.3,2.5,ink,2.6,2.3,0);CH('TRAIN / VAL / TEST',6.4,.8,.3,-1,3.6,1.2,KC,'#fff',80);
+ for(let i=0;i<4;i++)B(4,.7,3,steel,8.5,.5+i*.8,0);for(let i=0;i<4;i++){const x=lerp(14,8.5,e(cl(t*3-i*.35)));B(4.2,.18,3.2,red,x,.5+i*.8+.45,0);}
+ CH('LoRA: FROZEN + SMALL ADAPTERS',7.6,.8,.3,8.5,4.6,0,RC,'#fff',64);
+ gauge(14.5,3,-1,'EVAL',cl(t*1.4),true);
+ cam.position.set(lerp(-14,10,e(t)),lerp(6,9,e(t)),lerp(20,22,e(t)));cam.lookAt(lerp(-8,5,e(t)),2,0);return 'FIVE STEPS FROM DATA TO MODEL';};
+SCN['6_3']=t=>{const act=Math.min(3,Math.floor(t*4));const xs=[-9,-3,3,9];xs.forEach((x,i)=>CY(1.9,2.1,.8,i==act?red:steel,x,.4,0));
+ for(let i=0;i<4;i++)B(2.4,.5,.9,i==0?red:ink,xs[0],1.2+i*.65,0);
+ const f=A(new T.Mesh(new T.CylinderGeometry(1.6,.4,1.8,40,1,true),new T.MeshStandardMaterial({color:0xcfd2d6,metalness:.9,roughness:.2,side:T.DoubleSide})),xs[1],3.3,0);[-1,0,1].forEach((o,i)=>B(.8,.6,.8,i==0?red:ink,xs[1]+o*1.0,1.2,1.6));
+ ['ERISA','EBITDA','ICD-10'].forEach((s,i)=>CH(s,2.2,.7,.5,xs[2]+(i-1)*.15,1.4+i*.85,0,i==1?RC:KC,'#fff',90));
+ B(3.4,.5,.8,steel,xs[3],1.2,-.8);B(1.4,.5,.8,red,xs[3]-1,1.2,.8);
+ ['FORMAT + STYLE','CLASSIFY','JARGON','SHORT PROMPTS'].forEach((s,i)=>CH(s,3.8,.9,.3,xs[i],5.8,0,i==act?RC:KC,'#fff',80));
+ cam.position.set(lerp(-4,4,e(t)),lerp(5,6,t),20);cam.lookAt(lerp(-4,4,e(t)),2.4,0);return 'WHAT IT IS GOOD AT';};
+SCN['6_4']=t=>{B(4.5,5,3.6,glass(0xa9b4c6,.5),0,2.6,0);CH('FROZEN WEIGHTS',4,.8,.3,0,2.6,1.9,KC,'#fff',80);
+ B(.15,7,6,M(R,{transparent:true,opacity:.3,emissive:R,emissiveIntensity:.4}),-4.5,3.5,0);CH('TRAINING CUTOFF',5,.8,.3,-4.5,7.4,0,RC,'#fff',80);
+ for(let i=0;i<4;i++){const u=((i/4)+t*1.2)%1;const x=lerp(14,3.2,u);const bounce=u>.98?0:0;CH('NEW FACT',2.4,.8,.5,x+Math.sin(u*25)*.0,1.2+i*1.1,2.2+(i%2)*.0,KC,'#fff',80);}
+ const wx=lerp(2,-8,e(t));CH('WRONG',2,.8,.5,wx,5.8-t*2,0,RC,'#fff',90);
+ B(3,.4,3,red,-10,.4,0);CH('PROMPTS FIRST',4,.8,.3,-10,2,0,KC,'#fff',80);
+ cam.position.set(lerp(8,-4,e(t)),lerp(5,7,e(t)),lerp(18,17,e(t)));cam.lookAt(-1,3,0);return 'IT CANNOT ADD FACTS';};
+SCN['6_5']=t=>{const dr=Math.floor(lerp(8,20,t));
+ for(let i=0;i<20;i++)B(.9,.9,.9,i%4==0?red:ink,-12+(i%5)*1.1,.5+Math.floor(i/5)*1.0,(i%2)*0);
+ for(let i=0;i<20;i++){const s=.5+rr(i)*1.1;const m=B(s,s,s,M(rr(i+3)<.5?R:[0x777777,0x2a2a2a,0xb8bcc2][i%3]),2+(i%5)*1.4+rr(i+7)*.4,.5+Math.floor(i/5)*1.1,(rr(i+9)-.5)*1.5);m.rotation.set(rr(i)*3,rr(i+2)*3,rr(i+4)*3);}
+ CH('CONSISTENT',4,.9,.3,-9.6,5.6,0,KC,'#fff',90);CH('MIXED',3,.9,.3,5,5.6,0,RC,'#fff',90);
+ B(3,2.2,3,ink,-4,1.3,-5);B(3.1,.3,3.1,red,-4,2.6,-5);CH('TEST SET',3.4,.7,.3,-4,3.6,-5,KC,'#fff',90);
+ if(t>.45){const g=cl((t-.45)*2.2);tube([[-4,2.2,-5],[-6.5,4.2*g+1,-3],[-9,1.5,0]],red,.12);CH('LEAK',2,.7,.3,-6.5,5,-3,RC,'#fff',90);}
+ cam.position.set(lerp(-8,4,e(t)),lerp(5,8,e(t)),lerp(17,16,e(t)));cam.lookAt(-3,2,-1);return 'THE DATASET DECIDES THE RESULT';};
+SCN['6_6']=t=>{const act=Math.min(3,Math.floor(t*4));const xs=[-9,-3,3,9];B(30,.3,4,steel,0,.15,0);
+ ['PROMPTING','RAG','FINE-TUNE','BOTH'].forEach((s,i)=>{gate(xs[i],s,i==act,0,3.2);});
+ B(3.2,.4,.8,red,xs[3],7.1,0);
+ const bx=lerp(-14,xs[act],e(cl((t*4)%1*1.6)));const prev=act?xs[act-1]:-14;const px=lerp(prev,xs[act],e(cl(((t*4)%1)*1.6)));A(new T.Mesh(new T.SphereGeometry(.6,32,24),wh),px,.9+Math.abs(Math.sin(t*40))*.4,1.4);
+ CH('BEHAVIOR',3.4,.8,.3,3,.6,2.6,KC,'#fff',90);CH('KNOWLEDGE',3.6,.8,.3,-3,.6,2.6,RC,'#fff',90);
+ cam.position.set(lerp(-6,6,e(t)),lerp(5,8,e(t)),lerp(19,17,e(t)));cam.lookAt(0,3,0);return 'PICK THE RIGHT TOOL';};
+let LK=[0,0,0];const _la=cam.lookAt.bind(cam);cam.lookAt=(x,y,z)=>{LK=[x,y,z];_la(x,y,z)};
+const base=sc.children.slice();
+window.draw=(ch,n,t,cap0)=>{
+ sc.children.slice().forEach(o=>{if(!base.includes(o)){sc.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){[].concat(x.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}});
+ const tag=SCN[ch+'_'+n](t);{const k=1.38;cam.position.set(LK[0]+(cam.position.x-LK[0])*k,LK[1]+(cam.position.y-LK[1])*k,LK[2]+(cam.position.z-LK[2])*k);cam.lookAt(LK[0],LK[1],LK[2]);}r.render(sc,cam);
+ document.getElementById('ov').innerHTML=`<div style="position:absolute;left:36px;top:26px;font-size:14px;letter-spacing:2px;font-weight:700;color:#111">GENAI BASICS / CH ${ch} / <span style="color:#E8261A">${tag}</span></div><div style="position:absolute;right:36px;top:26px;font-size:14px;letter-spacing:2px;font-weight:700;color:#E8261A">0${n} / 06</div><div style="position:absolute;left:36px;right:36px;bottom:26px;font-size:30px;font-weight:800;letter-spacing:-.5px;color:#111;line-height:1.15"><span style="background:#F4F2EC;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone">${cap0||''}</span></div>`;
+};
+window.ready=true;
+</script></body></html>
