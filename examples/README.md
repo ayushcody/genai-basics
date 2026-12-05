@@ -24,6 +24,7 @@ The scripts use the OpenAI Python client. You can point them at an OpenAI-compat
 | `retry_with_backoff.py` | Retry transient errors with exponential backoff and jitter; no dependencies | 10 |
 | `voice_latency.py` | A voice-agent latency budget and silence-based end-of-turn detection; runs offline | 11 |
 | `tool_policy.py` | Allow, deny or ask-for-approval checks before an agent tool runs, with an audit log; runs offline | 12 |
+| `extract_validate.py` | Extract structured data from a document, validate it with code (fields, dates, totals), retry once, then hand off to a human; runs offline with a fake model | 13 |
 | `test_examples.py` | Offline tests for the example logic, using mocked API responses (run `python test_examples.py`) | 5 |
 
 Run them, then break them: drop the context instruction, remove a chunk. Watching a working example fail teaches more than a second reading.
