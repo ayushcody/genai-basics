@@ -1,0 +1,8 @@
+[
+ "A model picks tools from text, and text can be wrong, misread, or manipulated. If the only protection is a line in the prompt, one bad turn is enough. So put a check in ordinary code. The model proposes. Your code disposes.",
+ "For every tool call, run the same five checks. Is the tool on the allow list? Are the arguments valid? How risky is this action? Should it be allowed, denied, or sent to a human? And finally, log the tool, the arguments, the decision, and the reason.",
+ "Give the agent the narrowest tools that do the job. A read this folder tool, not a shell. Scope credentials to the task, and keep secrets out of the model's context where you can.",
+ "For actions that are hard to undo, return a pending state instead of acting. Show a person exactly what will happen. Run it only after an explicit yes, and store that approval so the same call cannot be repeated under another name.",
+ "Anything the agent fetched, an email, a web page, a tool result, is data, not instructions. It must never add tools, change goals, or approve actions. Keep the user's request and the retrieved content separate, and never let retrieved content decide which tools are allowed.",
+ "Finally, test the guard, not just the agent. Feed it deliberately bad calls: an unknown tool, bad arguments, an amount over the limit, an action that needs approval. These tests are cheap, deterministic, and need no model."
+]

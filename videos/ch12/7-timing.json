@@ -1,0 +1,169 @@
+{
+ "dur": 80.77095833333334,
+ "scenes": [
+  [
+   0,
+   14.41
+  ],
+  [
+   14.41,
+   27.250000000000004
+  ],
+  [
+   27.250000000000004,
+   40.05
+  ],
+  [
+   40.05,
+   52.87
+  ],
+  [
+   52.87,
+   67.99000000000001
+  ],
+  [
+   67.99000000000001,
+   80.77095833333334
+  ]
+ ],
+ "caps": [
+  {
+   "t0": 0.24,
+   "t1": 5.17,
+   "text": "A model picks tools from text, and text can be wrong, misread, or manipulated.",
+   "scene": 0
+  },
+  {
+   "t0": 5.17,
+   "t1": 9.49,
+   "text": "If the only protection is a line in the prompt, one bad turn is enough.",
+   "scene": 0
+  },
+  {
+   "t0": 9.49,
+   "t1": 11.47,
+   "text": "So put a check in ordinary code.",
+   "scene": 0
+  },
+  {
+   "t0": 11.47,
+   "t1": 12.89,
+   "text": "The model proposes.",
+   "scene": 0
+  },
+  {
+   "t0": 12.89,
+   "t1": 14.41,
+   "text": "Your code disposes.",
+   "scene": 0
+  },
+  {
+   "t0": 14.41,
+   "t1": 17.470000000000002,
+   "text": "For every tool call, run the same five checks.",
+   "scene": 1
+  },
+  {
+   "t0": 17.470000000000002,
+   "t1": 19.35,
+   "text": "Is the tool on the allow list?",
+   "scene": 1
+  },
+  {
+   "t0": 19.35,
+   "t1": 20.630000000000003,
+   "text": "Are the arguments valid?",
+   "scene": 1
+  },
+  {
+   "t0": 20.630000000000003,
+   "t1": 22.39,
+   "text": "How risky is this action?",
+   "scene": 1
+  },
+  {
+   "t0": 22.39,
+   "t1": 23.590000000000003,
+   "text": "Should it be allowed, denied, or sent to a human?",
+   "scene": 1
+  },
+  {
+   "t0": 23.590000000000003,
+   "t1": 27.250000000000004,
+   "text": "And finally, log the tool, the arguments, the decision, and the reason.",
+   "scene": 1
+  },
+  {
+   "t0": 27.250000000000004,
+   "t1": 29.73,
+   "text": "Give the agent the narrowest tools that do the job.",
+   "scene": 2
+  },
+  {
+   "t0": 29.73,
+   "t1": 32.589999999999996,
+   "text": "A read this folder tool, not a shell.",
+   "scene": 2
+  },
+  {
+   "t0": 32.589999999999996,
+   "t1": 40.05,
+   "text": "Scope credentials to the task, and keep secrets out of the model's context where you can.",
+   "scene": 2
+  },
+  {
+   "t0": 40.05,
+   "t1": 44.39,
+   "text": "For actions that are hard to undo, return a pending state instead of acting.",
+   "scene": 3
+  },
+  {
+   "t0": 44.39,
+   "t1": 46.73,
+   "text": "Show a person exactly what will happen.",
+   "scene": 3
+  },
+  {
+   "t0": 46.73,
+   "t1": 52.87,
+   "text": "Run it only after an explicit yes, and store that approval so the same call cannot be repeated under another name.",
+   "scene": 3
+  },
+  {
+   "t0": 52.87,
+   "t1": 57.53,
+   "text": "Anything the agent fetched, an email, a web page, a tool result, is data, not instructions.",
+   "scene": 4
+  },
+  {
+   "t0": 57.53,
+   "t1": 60.21,
+   "text": "It must never add tools, change goals, or approve actions.",
+   "scene": 4
+  },
+  {
+   "t0": 60.21,
+   "t1": 67.99000000000001,
+   "text": "Keep the user's request and the retrieved content separate, and never let retrieved content decide which tools are allowed.",
+   "scene": 4
+  },
+  {
+   "t0": 67.99000000000001,
+   "t1": 70.83000000000001,
+   "text": "Finally, test the guard, not just the agent.",
+   "scene": 5
+  },
+  {
+   "t0": 70.83000000000001,
+   "t1": 77.19000000000001,
+   "text": "Feed it deliberately bad calls: an unknown tool, bad arguments, an amount over the limit, an action that needs approval.",
+   "scene": 5
+  },
+  {
+   "t0": 77.19000000000001,
+   "t1": 80.22,
+   "text": "These tests are cheap, deterministic, and need no model.",
+   "scene": 5
+  }
+ ]
+}
