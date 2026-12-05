@@ -1,0 +1,8 @@
+[
+ "A prompt is the whole input you give the model. A good one has up to five parts: system instructions, context, the task stated as a verb, the output format, and examples. You rarely need all five, but a vague task with no format usually goes wrong.",
+ "Zero-shot means you just ask. It works well for common tasks. Few-shot means you show input and output examples first. Use it when the format is unusual, or when zero-shot answers drift.",
+ "Wrap changing content in clear markers, so the model can tell your instructions apart from the data. That cuts confusion. But markers are not a guarantee, so keep checking what comes back.",
+ "For anything code will read, ask for strict JSON and validate it in your program. Never parse free text with regex when you could have asked for structure. Step by step reasoning is an experiment, so keep it only if your tests show it helps.",
+ "Write the simplest prompt that could work. Try it on three to five realistic inputs, including one awkward case. Spot the pattern in the failures, fix exactly that, and go again. Keep versions of your prompts, just like code.",
+ "Watch for the common failures: a vague task, missing context, no output format, and an overstuffed prompt that buries the instruction. And show the style you want in an example, instead of fighting the model with negatives."
+]
