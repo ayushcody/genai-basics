@@ -1,0 +1,173 @@
+{
+ "total": 89.55,
+ "scenes": [
+  {
+   "a": 0,
+   "b": 11.48,
+   "caps": [
+    [
+     0.8,
+     "LLM output looks correct even when it is wrong."
+    ],
+    [
+     3.33,
+     "'It seemed fine when I tried it' is not evidence."
+    ],
+    [
+     6.08,
+     "Real systems need evals:"
+    ],
+    [
+     6.88,
+     "repeatable checks that tell you whether a change made things better or worse."
+    ]
+   ]
+  },
+  {
+   "a": 11.48,
+   "b": 23.03,
+   "caps": [
+    [
+     11.48,
+     "The recipe is simple."
+    ],
+    [
+     12.28,
+     "Build a golden dataset of representative inputs with known good outputs."
+    ],
+    [
+     15.88,
+     "Run your system on every example."
+    ],
+    [
+     17.23,
+     "Score the outputs."
+    ],
+    [
+     19.07,
+     "Then compare across versions, every time you change a prompt, a model, or a retrieval setting."
+    ]
+   ]
+  },
+  {
+   "a": 23.03,
+   "b": 43.38,
+   "caps": [
+    [
+     23.03,
+     "There are four ways to score."
+    ],
+    [
+     24.73,
+     "Exact checks validate the schema and fields directly, free and deterministic."
+    ],
+    [
+     29.28,
+     "Classic metrics like BLEU and ROUGE measure text overlap:"
+    ],
+    [
+     31.28,
+     "fine for translation, weak for open-ended quality."
+    ],
+    [
+     34.68,
+     "An LLM judge scores outputs against a rubric, but check it against human labels."
+    ],
+    [
+     38.62,
+     "And human review is the ground truth, so sample it:"
+    ],
+    [
+     41.98,
+     "read every failure, and a slice of the passes."
+    ]
+   ]
+  },
+  {
+   "a": 43.38,
+   "b": 56.93,
+   "caps": [
+    [
+     43.38,
+     "For RAG, score retrieval and generation separately."
+    ],
+    [
+     46.28,
+     "Context precision and recall ask:"
+    ],
+    [
+     48.28,
+     "did retrieval return the right chunks, without junk?"
+    ],
+    [
+     51.68,
+     "Faithfulness asks:"
+    ],
+    [
+     52.48,
+     "is every claim supported by the context?"
+    ],
+    [
+     53.58,
+     "Response relevancy asks:"
+    ],
+    [
+     55.53,
+     "does the answer address the actual question?"
+    ]
+   ]
+  },
+  {
+   "a": 56.93,
+   "b": 75.58,
+   "caps": [
+    [
+     56.93,
+     "Now safety."
+    ],
+    [
+     58.88,
+     "Prompt injection is text in user input or retrieved documents that tries to override your instructions."
+    ],
+    [
+     63.12,
+     "Delimiters organize data, they do not enforce security."
+    ],
+    [
+     66.48,
+     "Limit tool permissions, validate arguments in code, and require approval for consequential actions."
+    ],
+    [
+     72.67,
+     "Never send secrets to a model unless the task needs them."
+    ]
+   ]
+  },
+  {
+   "a": 75.58,
+   "b": 89.55,
+   "caps": [
+    [
+     75.58,
+     "For a student project, you do not need an eval platform."
+    ],
+    [
+     78.28,
+     "Start with a spreadsheet:"
+    ],
+    [
+     79.08,
+     "test inputs, expected behavior, pass or fail."
+    ],
+    [
+     82.03,
+     "Rerun it whenever you change the prompt, and add a case every time you find a failure."
+    ],
+    [
+     85.98,
+     "Measure first, then trust."
+    ]
+   ]
+  }
+ ]
+}
