@@ -1,0 +1,205 @@
+{
+ "dur": 87.29095833333334,
+ "scenes": [
+  [
+   0,
+   12.55
+  ],
+  [
+   12.55,
+   30.430000000000003
+  ],
+  [
+   30.430000000000003,
+   40.21
+  ],
+  [
+   40.21,
+   58.25
+  ],
+  [
+   58.25,
+   71.65
+  ],
+  [
+   71.65,
+   87.29095833333334
+  ]
+ ],
+ "caps": [
+  {
+   "t0": 0.24,
+   "t1": 2.67,
+   "text": "A voice agent is three models in a row.",
+   "scene": 0
+  },
+  {
+   "t0": 2.67,
+   "t1": 5.91,
+   "text": "Speech to text turns the caller's audio into words.",
+   "scene": 0
+  },
+  {
+   "t0": 5.91,
+   "t1": 7.97,
+   "text": "The language model decides the reply.",
+   "scene": 0
+  },
+  {
+   "t0": 7.97,
+   "t1": 10.97,
+   "text": "Text to speech turns that reply back into sound.",
+   "scene": 0
+  },
+  {
+   "t0": 10.97,
+   "t1": 12.55,
+   "text": "Every stage adds delay.",
+   "scene": 0
+  },
+  {
+   "t0": 12.55,
+   "t1": 16.53,
+   "text": "In conversation, the gap between turns is a fraction of a second.",
+   "scene": 1
+  },
+  {
+   "t0": 16.53,
+   "t1": 19.750000000000004,
+   "text": "Add up the end of turn wait, the last transcript chunk, the first model tokens, the first audio, and the network hops.",
+   "scene": 1
+  },
+  {
+   "t0": 19.750000000000004,
+   "t1": 23.650000000000002,
+   "text": "Past about two seconds, callers talk over the agent or hang up.",
+   "scene": 1
+  },
+  {
+   "t0": 23.650000000000002,
+   "t1": 29.610000000000003,
+   "text": "You cannot fix this by speeding up one stage.",
+   "scene": 1
+  },
+  {
+   "t0": 29.610000000000003,
+   "t1": 30.430000000000003,
+   "text": "You budget it.",
+   "scene": 1
+  },
+  {
+   "t0": 30.430000000000003,
+   "t1": 31.230000000000004,
+   "text": "So stream everything.",
+   "scene": 2
+  },
+  {
+   "t0": 31.230000000000004,
+   "t1": 32.61,
+   "text": "Speech to text sends partial transcripts.",
+   "scene": 2
+  },
+  {
+   "t0": 32.61,
+   "t1": 34.99,
+   "text": "The model streams tokens.",
+   "scene": 2
+  },
+  {
+   "t0": 34.99,
+   "t1": 36.47,
+   "text": "As soon as the first full sentence exists, hand it to text to speech.",
+   "scene": 2
+  },
+  {
+   "t0": 36.47,
+   "t1": 40.21,
+   "text": "The caller hears the start of the answer while the rest is still being written.",
+   "scene": 2
+  },
+  {
+   "t0": 40.21,
+   "t1": 43.85,
+   "text": "Knowing when the caller has finished is a real design choice.",
+   "scene": 3
+  },
+  {
+   "t0": 43.85,
+   "t1": 47.43,
+   "text": "A silence threshold is simple.",
+   "scene": 3
+  },
+  {
+   "t0": 47.43,
+   "t1": 49.23,
+   "text": "Too short, and you cut people off mid thought.",
+   "scene": 3
+  },
+  {
+   "t0": 49.23,
+   "t1": 51.55,
+   "text": "Too long, and every answer feels slow.",
+   "scene": 3
+  },
+  {
+   "t0": 51.55,
+   "t1": 53.949999999999996,
+   "text": "Voice activity detection feeds that logic, and the transcript itself can help.",
+   "scene": 3
+  },
+  {
+   "t0": 53.949999999999996,
+   "t1": 58.25,
+   "text": "My number is nine eight seven is not finished.",
+   "scene": 3
+  },
+  {
+   "t0": 58.25,
+   "t1": 60.47,
+   "text": "Callers interrupt.",
+   "scene": 4
+  },
+  {
+   "t0": 60.47,
+   "t1": 65.75,
+   "text": "When speech appears while the agent is talking, stop the audio at once and drop the queued reply.",
+   "scene": 4
+  },
+  {
+   "t0": 65.75,
+   "t1": 71.65,
+   "text": "Treat the new speech as the next turn, and remember only what was actually spoken before the cut.",
+   "scene": 4
+  },
+  {
+   "t0": 71.65,
+   "t1": 73.13000000000001,
+   "text": "Write for the ear.",
+   "scene": 5
+  },
+  {
+   "t0": 73.13000000000001,
+   "t1": 74.13000000000001,
+   "text": "Keep replies short, no lists, and spell out numbers.",
+   "scene": 5
+  },
+  {
+   "t0": 74.13000000000001,
+   "t1": 79.21000000000001,
+   "text": "Read back details and wait for a clear yes before booking anything.",
+   "scene": 5
+  },
+  {
+   "t0": 79.21000000000001,
+   "t1": 80.69000000000001,
+   "text": "Then evaluate whole calls.",
+   "scene": 5
+  },
+  {
+   "t0": 80.69000000000001,
+   "t1": 86.74,
+   "text": "Score task success, log latency per stage, and review real recordings, because noise and accents break things you never planned for.",
+   "scene": 5
+  }
+ ]
+}

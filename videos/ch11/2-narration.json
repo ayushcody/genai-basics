@@ -1,0 +1,8 @@
+[
+ "A voice agent is three models in a row. Speech to text turns the caller's audio into words. The language model decides the reply. Text to speech turns that reply back into sound. Every stage adds delay.",
+ "In conversation, the gap between turns is a fraction of a second. Add up the end of turn wait, the last transcript chunk, the first model tokens, the first audio, and the network hops. Past about two seconds, callers talk over the agent or hang up. You cannot fix this by speeding up one stage. You budget it.",
+ "So stream everything. Speech to text sends partial transcripts. The model streams tokens. As soon as the first full sentence exists, hand it to text to speech. The caller hears the start of the answer while the rest is still being written.",
+ "Knowing when the caller has finished is a real design choice. A silence threshold is simple. Too short, and you cut people off mid thought. Too long, and every answer feels slow. Voice activity detection feeds that logic, and the transcript itself can help. My number is nine eight seven is not finished.",
+ "Callers interrupt. When speech appears while the agent is talking, stop the audio at once and drop the queued reply. Treat the new speech as the next turn, and remember only what was actually spoken before the cut.",
+ "Write for the ear. Keep replies short, no lists, and spell out numbers. Read back details and wait for a clear yes before booking anything. Then evaluate whole calls. Score task success, log latency per stage, and review real recordings, because noise and accents break things you never planned for."
+]
