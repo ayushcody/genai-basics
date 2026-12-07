@@ -95,7 +95,7 @@ function scene(ch,s,tt){
   cam.position.set(lerp(-12,10,e(t)),lerp(5,8,e(t)),lerp(24,22,e(t)));cam.lookAt(0,3.4,0);}
  if(n==2){tag='SAME PRICE, SAME TIER';
   [['FABLE 5.2',-9],['ASTRA',-1]].forEach(([nm,x])=>{const hin=cl(t*1.8),hout=cl(t*1.8-.15);B(2,1.6*e(hin)+.05,2,ink,x-1.3,.8*e(hin)+.03,0);B(2,8*e(hout)+.05,2,red,x+1.3,4*e(hout)+.03,0);lab('$8 IN',x-1.3,2.6,2,2.2,'#141414','#fff',80,.7);lab('$40 OUT',x+1.3,8.9,0,2.6,'#E8261A','#fff',80,.7);lab(nm,x,-.0+.4,3.6,4,'#f7f5ef','#141414',80,.8)});
-  const d=e(cl((t-.5)*3));const ih=lerp(2,4,d);B(2.6,ih,2.6,M(0x555555),10,ih/2,0);lab('CARBON INTRO',10,ih+1,0,4.6,'#555','#fff',62,.8);lab('x2 DEC 1',10,ih+2,0,3,'#E8261A','#fff',80,.8);
+  const d=e(cl((t-.5)*3));const ih=lerp(2,4,d);B(2.6,ih,2.6,M(0x555555),10,ih/2,0);lab('CARBON INTRO',10,ih+1,0,4.6,'#555','#fff',62,.8);lab('$2 TO $4, DEC 1',10,ih+2,0,3.6,'#E8261A','#fff',80,.8);
   lab('PER MILLION TOKENS',-5,11,-1,8,'#141414','#fff',60,1);
   cam.position.set(lerp(-6,6,e(t)),lerp(6,8,e(t)),lerp(26,23,e(t)));cam.lookAt(0,4.2,0);}
  if(n==3){tag='ROUTE BY TIER';
