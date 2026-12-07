@@ -1,0 +1,34 @@
+window.COURSE = {
+  title: "GenAI Basics",
+  subtitle: "A hands-on, plain-English course on how generative AI works and how to build with it.",
+  author: "Ayush Chougula",
+  repo: "https://github.com/ayushcody/genai-basics",
+  outcomes: [
+    "Explain how LLMs work: tokens, context windows, temperature and embeddings",
+    "Write prompts that give reliable output, and iterate on them",
+    "Build RAG and agent systems, and know when to fine-tune instead",
+    "Evaluate and guard GenAI apps before they reach users",
+    "Pick models, control cost and latency, and handle failures",
+    "Understand how voice agents are put together"
+  ],
+  sections: [
+    { title: "Foundations", lessons: [
+      { id:"ch01", src:"/videos/ch01/ch01-foundations.mp4", n:1, title:"Foundations: how LLMs work", dur:124, doc:"01-foundations.md", about:"Generative vs. predictive models, how an LLM generates text, tokens and context windows, temperature, and embeddings as numbers." },
+      { id:"ch02", src:"/videos/ch02/ch02-prompting.mp4", n:2, title:"Prompt engineering", dur:84, doc:"02-prompt-engineering.md", about:"The anatomy of a good prompt, core techniques, a before-and-after example, and an iteration loop that works." },
+      { id:"ch03", src:"/videos/ch03/ch03-rag.mp4", n:3, title:"RAG: connecting models to your data", dur:131, doc:"03-rag.md", about:"The retrieval pipeline, why chunking matters, retrieval quality knobs, failure modes, and RAG vs. fine-tuning." }
+    ]},
+    { title: "Building systems", lessons: [
+      { id:"ch04", src:"/videos/ch04/ch04-agents.mp4", n:4, title:"Agents and tools", dur:120, doc:"04-agents-and-tools.md", about:"From chatbot to system: the agent loop, function calling, why agents fail, guardrails and multi-agent setups." },
+      { id:"ch05", src:"/videos/ch05/ch05-evaluation-and-safety.mp4", n:5, title:"Evaluation and safety", dur:90, doc:"05-evaluation-and-safety.md", about:"Why evaluation is the hard part, the basic eval recipe, scoring methods, RAG evals and regression tests for prompts." },
+      { id:"ch06", src:"/videos/ch06/ch06-fine-tuning.mp4", n:6, title:"Fine-tuning", dur:99, doc:"06-fine-tuning.md", about:"How fine-tuning works, what it is good at, what it cannot do, and how to choose between prompting, RAG and fine-tuning." },
+      { id:"ch07", src:"/videos/ch07/GenAI_Basics_Ch07_Glossary_and_Resources.mp4", n:7, title:"Glossary and resources", dur:104, doc:"07-glossary-and-resources.md", about:"The key terms in one place, plus where to keep learning." }
+    ]},
+    { title: "Going further", lessons: [
+      { id:"ch08", src:"/videos/ch08/GenAI_Basics_Ch08_Model_Landscape.mp4", n:8, title:"The model landscape", dur:126, doc:"08-model-landscape.md", about:"Pick a model tier per workflow, plan for retirements, MCP as one plug for tools, and how to keep up. A December 2026 snapshot." },
+      { id:"ch09", src:"/videos/ch09/GenAI_Basics_Ch09.mp4", n:9, title:"Embeddings and search", dur:81, doc:"09-embeddings-and-search.md", about:"What an embedding is, cosine similarity, semantic search in four steps, and why keyword search is not enough." },
+      { id:"ch10", src:"/videos/ch10/GenAI_Basics_Ch10.mp4", n:10, title:"Production habits", dur:74, doc:"10-production-habits.md", about:"Tokens as your unit of cost and speed, streaming, retries, caching, logging and keeping keys safe." },
+      { id:"ch11", src:"/videos/ch11/ch11-voice-ai.mp4", n:11, title:"Voice AI", dur:87, doc:"11-voice-ai.md", about:"The speech-to-text, LLM, text-to-speech pipeline, why latency decides everything, barge-in, and telephony basics." },
+      { id:"ch12", src:"/videos/ch12/ch12-guarding-agent-actions.mp4", n:12, title:"Guarding agent actions", dur:81, doc:"12-guarding-agent-actions.md", about:"Policy checks before tools run, least privilege, human approval, and treating retrieved content as data." }
+    ]}
+  ]
+};
