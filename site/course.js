@@ -24,11 +24,13 @@ window.COURSE = {
       { id:"ch07", src:"/videos/ch07/GenAI_Basics_Ch07_Glossary_and_Resources.mp4", n:7, title:"Glossary and resources", dur:104, doc:"07-glossary-and-resources.md", about:"The key terms in one place, plus where to keep learning." }
     ]},
     { title: "Going further", lessons: [
-      { id:"ch08", src:"/videos/ch08/GenAI_Basics_Ch08_Model_Landscape.mp4", n:8, title:"The model landscape", dur:126, doc:"08-model-landscape.md", about:"Pick a model tier per workflow, plan for retirements, MCP as one plug for tools, and how to keep up. A December 2026 snapshot." },
+      { id:"ch08", src:"/videos/ch08/GenAI_Basics_Ch08_Model_Landscape.mp4", n:8, title:"The model landscape", dur:140, doc:"08-model-landscape.md", about:"Pick a model tier per workflow, plan for retirements, MCP as one plug for tools, and how to keep up. A December 2026 snapshot." },
       { id:"ch09", src:"/videos/ch09/GenAI_Basics_Ch09.mp4", n:9, title:"Embeddings and search", dur:81, doc:"09-embeddings-and-search.md", about:"What an embedding is, cosine similarity, semantic search in four steps, and why keyword search is not enough." },
       { id:"ch10", src:"/videos/ch10/GenAI_Basics_Ch10.mp4", n:10, title:"Production habits", dur:74, doc:"10-production-habits.md", about:"Tokens as your unit of cost and speed, streaming, retries, caching, logging and keeping keys safe." },
       { id:"ch11", src:"/videos/ch11/ch11-voice-ai.mp4", n:11, title:"Voice AI", dur:87, doc:"11-voice-ai.md", about:"The speech-to-text, LLM, text-to-speech pipeline, why latency decides everything, barge-in, and telephony basics." },
-      { id:"ch12", src:"/videos/ch12/ch12-guarding-agent-actions.mp4", n:12, title:"Guarding agent actions", dur:81, doc:"12-guarding-agent-actions.md", about:"Policy checks before tools run, least privilege, human approval, and treating retrieved content as data." }
+      { id:"ch12", src:"/videos/ch12/ch12-guarding-agent-actions.mp4", n:12, title:"Guarding agent actions", dur:81, doc:"12-guarding-agent-actions.md", about:"Policy checks before tools run, least privilege, human approval, and treating retrieved content as data." },
+      { id:"ch13", src:"/videos/ch13/ch13-reasoning-and-multimodal.mp4", n:13, title:"Reasoning models and multimodal inputs", dur:71, doc:"13-reasoning-and-multimodal.md", about:"Models that think before they answer, the effort dial and what it costs, prompting them with goals not steps, images and audio as tokens, and the extract, validate, retry loop." },
+      { id:"ch14", src:"/videos/ch14/ch14-capstone.mp4", n:14, title:"Capstone: a small document Q&A app", dur:72, doc:"14-capstone.md", about:"Plan, build and ship a document Q&A assistant: golden questions first, the simplest pipeline, one change at a time, safe and production-shaped, then keep checking." }
     ]}
   ]
 };
