@@ -218,6 +218,67 @@ def test_tool_policy_decisions():
     assert len(log) == 6 and log[-1]["reason"] == "unknown tool"
 
 
+def test_prompt_spec_builds_flags_and_varies():
+    import prompt_spec
+    spec = {
+        "subject": "a small warehouse robot scanning shelves",
+        "setting": "clean white background",
+        "style": "flat vector illustration",
+        "lighting": "soft even light",
+        "camera": "side view",
+        "negative": ["text", "watermark"],
+    }
+    p = prompt_spec.build_prompt(spec)
+    assert "warehouse robot" in p and "side view" in p and "no text" in p
+    assert p.index("side view") < p.index("no text")
+    assert prompt_spec.specificity(p) == []
+    problems = prompt_spec.specificity("a nice picture of a robot")
+    assert any("vague" in x for x in problems)
+    assert any("style" in x for x in problems)
+    assert prompt_spec.specificity("")[0] == "empty prompt"
+    vs = list(prompt_spec.variants(spec, {"lighting": ["dramatic rim light"]}))
+    assert vs[0] == ("base", p)
+    assert vs[1][0] == "lighting=dramatic rim light"
+    assert "dramatic rim light" in vs[1][1] and "soft even light" not in vs[1][1]
+    try:
+        list(prompt_spec.variants(spec, {"mood": ["gloomy"]}))
+        assert False, "should have raised"
+    except ValueError:
+        pass
+
+
+def test_diff_review_flags_risks():
+    import diff_review
+    bad = (
+        "+++ b/app/auth.py\n@@\n"
+        '+api_key = "sk-1234567890abcdef1234"\n'
+        '+print("debugging", user)\n'
+        "+++ b/tests/test_auth.py\n@@\n"
+        "-def test_expired_token():\n"
+        "-    assert False\n"
+    )
+    findings = diff_review.review(bad)
+    msgs = [f["message"] for f in findings]
+    assert any("secret" in m for m in msgs), msgs
+    assert any("debug" in m for m in msgs), msgs
+    assert any("deleted test" in m for m in msgs), msgs
+    clean = (
+        "+++ b/app/util.py\n@@\n"
+        "+def clamp(x, lo, hi):\n"
+        "+    return max(lo, min(hi, x))\n"
+        "+++ b/tests/test_util.py\n@@\n"
+        "+def test_clamp():\n"
+        "+    assert clamp(5, 0, 3) == 3\n"
+    )
+    clean_findings = diff_review.review(clean)
+    assert "high" not in {f["severity"] for f in clean_findings}, clean_findings
+    big = "+++ b/app/big.py\n@@\n" + "+x = 1\n" * 500
+    assert any("too big" in f["message"] for f in diff_review.review(big))
+    dep = "+++ b/requirements.txt\n@@\n+left-pad==1.0\n"
+    assert any("dependency" in f["message"] for f in diff_review.review(dep))
+    assert diff_review.review("nothing here")[0]["severity"] == "high"
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -234,4 +295,6 @@ if __name__ == "__main__":
     test_retry_recovers_and_gives_up()
     test_voice_latency_budget_and_end_of_turn()
     test_tool_policy_decisions()
+    test_prompt_spec_builds_flags_and_varies()
+    test_diff_review_flags_risks()
     print("ALL TESTS PASSED")
