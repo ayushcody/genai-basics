@@ -29,10 +29,10 @@ Also budget for change. Sticker prices move in both directions: Fable 5.2 and GP
 
 Models shut down on a schedule:
 
-- OpenAI removes GPT-5 and o3 (and their mini, nano and pro variants) from the API on December 11, 2026. The notice went out on June 11, 2026, so this is still upcoming if you are reading in early December.
-- Claude Sonnet 4.5 retired on November 30, 2026. Claude Opus 4.5 was deprecated on November 23, 2026 and retires on January 22, 2027 on the Claude API; Amazon Bedrock lists a later date (May 23, 2027), so check your own platform.
+- OpenAI removes GPT-5 and o3 (and their mini, nano and pro variants) from the API on December 11, 2026, three days after this chapter's last check. The notice went out on June 11, 2026. OpenAI's page names gpt-6.2-sol as the replacement for most of them.
+- Claude Sonnet 4.5 retired on November 30, 2026. Claude Opus 4.5 was deprecated on November 23, 2026 and retires on January 22, 2027 on Anthropic-operated platforms, replaced by claude-opus-5-5; partner platforms like Amazon Bedrock set their own, later schedules, so check your own platform.
 
-If a production workflow still calls one of these models after its date, it breaks. Deprecation notices name a replacement, but a replacement is not a drop-in swap: for example, OpenAI's "pro" models map to a reasoning setting on the successor, which changes the request shape. The defenses are boring and effective:
+If a production workflow still calls one of these models after its date, it breaks. Deprecation notices name a replacement, but a replacement is not a drop-in swap: for example, OpenAI's "pro" models map to a reasoning mode (reasoning.mode: pro) on the successor in the Responses API, which changes the request shape. The defenses are boring and effective:
 
 1. **Keep the model name in configuration**, never scattered through code. The examples in this repo read `OPENAI_MODEL` from the environment for exactly this reason.
 2. **Wrap the client** so swapping providers is a one-file change, not a rewrite.
@@ -61,7 +61,7 @@ Both stories repeat chapter 4's guardrails from a new angle. Every agent needs a
 - Read official pricing and deprecation pages before budgeting anything.
 - When a new model looks promising, run your eval suite on it before switching. Benchmarks rank models in general; your evals rank them for your task.
 
-## Sources (checked December 2, 2026; retirements and Gemini price re-checked December 5, 2026)
+## Sources (checked December 2, 2026; retirements and Gemini price re-checked December 5; all dated claims re-verified December 8, 2026 against the OpenAI and Anthropic deprecation pages and the Gemini 4 Carbon pricing page)
 
 - Monthly LLM News December 2026, augusto.digital: release dates, prices, retirements, the California suit and the Siren evaluation (augusto.digital/insights/blogs/monthly-llm-news-december-2026/)
 - OpenAI API deprecations page: the December 11, 2026 shutdown list (developers.openai.com/api/docs/deprecations)
