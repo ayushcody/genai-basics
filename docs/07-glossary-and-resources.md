@@ -3,9 +3,12 @@
 ## Glossary
 
 - **Agent**: a system where an LLM decides which tools to call, in a loop, to reach a goal.
+- **Autocomplete**: inline suggestions of the next few lines of code as you type (chapter 16).
 - **Chain-of-thought**: prompting the model to reason step by step before the final answer.
 - **Chunk**: a passage of a source document, the unit of storage and retrieval in RAG.
+- **Coding agent**: an agent loop pointed at your repository: it reads files, edits them and runs tests to reach a goal (chapter 16).
 - **Context window**: the maximum number of tokens a model can consider at once.
+- **Diffusion model**: a model that generates images or video by removing noise step by step, guided by the prompt (chapter 15).
 - **Embedding**: a vector that represents text so similar meanings have similar vectors.
 - **Eval**: a repeatable test that scores model or system output.
 - **Few-shot**: prompting with examples of the input-output behavior you want.
@@ -15,17 +18,21 @@
 - **Hallucination**: fluent, confident output that is wrong.
 - **Hybrid search**: combining vector similarity with keyword search.
 - **Inference**: running a trained model to produce output.
+- **Inpainting**: regenerating only a masked region of an image while the rest stays fixed (chapter 15).
 - **Jailbreak**: input crafted to bypass a model's safety rules.
 - **Knowledge cutoff**: the end date of a model's training data.
+- **Latent space**: the compressed grid of numbers a diffusion model works in, between the encoder and the decoder (chapter 15).
 - **Latency**: the time from sending a request to getting a response; for streaming, often measured as time to first token.
 - **LLM-as-judge**: using a model to score another model's output against a rubric.
 - **MCP (Model Context Protocol)**: an open standard for connecting models to tool servers (chapter 8).
 - **Multimodal**: a model that accepts more than text as input, such as images, PDFs or audio (chapter 13).
+- **Negative prompt**: a list of things to leave out of a generated image, such as text or watermarks (chapter 15).
 - **Prompt injection**: instructions hidden in untrusted input that try to override your prompt.
 - **RAG (Retrieval-Augmented Generation)**: retrieving relevant data into the prompt so answers are grounded.
 - **Reasoning model**: a model trained to think through a problem in a hidden scratchpad before answering; thinking tokens are billed (chapter 13).
 - **Reranking**: reordering retrieved candidates with a second model for better relevance.
 - **RLHF**: training on human preference rankings to make answers more helpful.
+- **Seed**: the starting noise for image generation; the same seed and prompt give the same image, so results are reproducible (chapter 15).
 - **Structured output**: model output constrained to a JSON schema so code can parse it reliably (chapter 10).
 - **System prompt**: standing instructions that apply to every turn of a conversation.
 - **Temperature**: sampling setting that controls output randomness.
