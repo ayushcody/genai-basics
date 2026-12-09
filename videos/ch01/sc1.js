@@ -42,7 +42,7 @@ if(n==4){tag='TEMPERATURE';
  A(new T.Mesh(new T.CylinderGeometry(2,2.2,.8,32),ink),9,.4,0);const kn=A(new T.Mesh(new T.CylinderGeometry(1.5,1.5,1,32),steel),9,1.2,0);
  const ptr=A(new T.Mesh(new T.BoxGeometry(.2,1.1,1.4),red),9+Math.sin(-2+hot*4)*.9,1.8,Math.cos(-2+hot*4)*.9);ptr.rotation.y=-(-2+hot*4);
  A(chip('TEMPERATURE',3.4,.7,.2,'#E8261A','#fff',60),9,3.6,0);
- const u=(t*2)%1;A(new T.Mesh(new T.SphereGeometry(.45,20,14),M(0x141414)),-5+Math.floor(rr(Math.floor(t*6))*(1+hot*5))*2,lerp(9,6.2,u*u)*1+0,0);
+ const k2=Math.min(5,Math.floor(rr(Math.floor(t*6))*(1+hot*5)));const u=(t*2)%1;const land=.3+lerp(Math.pow(ps[k2],2.6),Math.pow(ps[k2],.45),hot)*5+.5;A(new T.Mesh(new T.SphereGeometry(.45,20,14),M(0x141414)),-5+k2*2,lerp(5.9,land,u*u),0);
  cam.position.set(lerp(-9,12,e(t)),lerp(6,8,e(t)),lerp(15,14,e(t)));cam.lookAt(2,3,0);
 }
 if(n==5){tag='HOW IT LEARNS';
