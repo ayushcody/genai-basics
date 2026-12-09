@@ -30,7 +30,9 @@ window.COURSE = {
       { id:"ch11", src:"/videos/ch11/ch11-voice-ai.mp4", n:11, title:"Voice AI", dur:87, doc:"11-voice-ai.md", about:"The speech-to-text, LLM, text-to-speech pipeline, why latency decides everything, barge-in, and telephony basics." },
       { id:"ch12", src:"/videos/ch12/ch12-guarding-agent-actions.mp4", n:12, title:"Guarding agent actions", dur:81, doc:"12-guarding-agent-actions.md", about:"Policy checks before tools run, least privilege, human approval, and treating retrieved content as data." },
       { id:"ch13", src:"/videos/ch13/ch13-reasoning-and-multimodal.mp4", n:13, title:"Reasoning models and multimodal inputs", dur:71, doc:"13-reasoning-and-multimodal.md", about:"Models that think before they answer, the effort dial and what it costs, prompting them with goals not steps, images and audio as tokens, and the extract, validate, retry loop." },
-      { id:"ch14", src:"/videos/ch14/ch14-capstone.mp4", n:14, title:"Capstone: a small document Q&A app", dur:72, doc:"14-capstone.md", about:"Plan, build and ship a document Q&A assistant: golden questions first, the simplest pipeline, one change at a time, safe and production-shaped, then keep checking." }
+      { id:"ch14", src:"/videos/ch14/ch14-capstone.mp4", n:14, title:"Capstone: a small document Q&A app", dur:72, doc:"14-capstone.md", about:"Plan, build and ship a document Q&A assistant: golden questions first, the simplest pipeline, one change at a time, safe and production-shaped, then keep checking." },
+      { id:"ch15", src:"/videos/ch15/ch15-image-and-video-generation.mp4", n:15, title:"Image and video generation", dur:90, doc:"15-image-and-video-generation.md", about:"How image models turn noise into pictures, the latent space shortcut, prompting like a shot list, editing instead of regenerating, and the cost and rules of video." },
+      { id:"ch16", src:"/videos/ch16/ch16-coding-with-ai.mp4", n:16, title:"Coding with AI", dur:93, doc:"16-coding-with-ai.md", about:"Autocomplete, chat and coding agents, giving the assistant the right context, reviewing plausible-but-wrong code, and tests as the safety net." }
     ]}
   ]
 };
