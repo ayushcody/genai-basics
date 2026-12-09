@@ -21,7 +21,7 @@ You do not need to build any of this. You need to know what the knobs mean:
 | --- | --- |
 | Steps | More denoising steps: finer detail, slower, and past a point no visible gain |
 | Guidance scale | How hard the model follows the prompt. Too low ignores you; too high gives harsh, overcooked images |
-| Seed | The starting noise. Same seed and same prompt give the same image, which makes results reproducible |
+| Seed | The starting noise. Hold the seed, model and settings fixed while you change one thing, and runs stay close enough to compare what that change did |
 | Size / aspect | The latent grid shape. Generate close to your target size; upscaling later adds no real detail |
 
 ## Prompting for images
