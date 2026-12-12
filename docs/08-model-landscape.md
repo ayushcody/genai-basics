@@ -44,7 +44,7 @@ Chapter 4 showed function calling: you describe tools, the model asks to call th
 
 The protocol is still settling. The 2026-07-28 spec revision made MCP stateless (no per-connection sessions or handshake), added a `server/discover` RPC for version and capability negotiation, and moved long-running tasks into an official extension. Adoption kept moving anyway: Google made its Workspace MCP servers generally available on November 24, 2026, and from February 1, 2027, third-party agents must reach Workspace through them.
 
-The practical takeaway: when you build a tool for agents to use, an MCP server makes it reusable across clients instead of locked to one.
+The practical takeaway: when you build a tool for agents to use, an MCP server makes it reusable across clients instead of locked to one. Chapter 17 covers the protocol properly: the messages, the two error channels and the security rules.
 
 ## Agents are being watched now
 
