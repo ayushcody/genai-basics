@@ -3,10 +3,14 @@
 ## Glossary
 
 - **Agent**: a system where an LLM decides which tools to call, in a loop, to reach a goal.
+- **Agentic RAG**: retrieval called as a tool inside a loop: decompose the question, search per part, rerank, then answer with checkable quotes (chapter 20).
 - **Autocomplete**: inline suggestions of the next few lines of code as you type (chapter 16).
 - **Chain-of-thought**: prompting the model to reason step by step before the final answer.
 - **Chunk**: a passage of a source document, the unit of storage and retrieval in RAG.
 - **Coding agent**: an agent loop pointed at your repository: it reads files, edits them and runs tests to reach a goal (chapter 16).
+- **Compaction**: summarising a long transcript so an agent can keep working when it nears the context limit; lossy by design (chapter 19).
+- **Computer use**: an agent driving a screen or browser with clicks and keystrokes instead of an API (chapter 21).
+- **Context rot**: the drop in a model's accuracy as the input grows, even below the context limit (chapter 19).
 - **Context window**: the maximum number of tokens a model can consider at once.
 - **Diffusion model**: a model that generates images or video by removing noise step by step, guided by the prompt (chapter 15).
 - **Embedding**: a vector that represents text so similar meanings have similar vectors.
@@ -14,6 +18,7 @@
 - **Few-shot**: prompting with examples of the input-output behavior you want.
 - **Fine-tuning**: additional training of a model on your examples to change its behavior.
 - **Function calling / tool use**: the model returns a structured request for your code to run a function.
+- **GGUF**: the file format llama.cpp and Ollama load quantized models from (chapter 18).
 - **Golden dataset**: curated test inputs with known-good outputs or pass criteria.
 - **Hallucination**: fluent, confident output that is wrong.
 - **Hybrid search**: combining vector similarity with keyword search.
@@ -21,14 +26,18 @@
 - **Inpainting**: regenerating only a masked region of an image while the rest stays fixed (chapter 15).
 - **Jailbreak**: input crafted to bypass a model's safety rules.
 - **Knowledge cutoff**: the end date of a model's training data.
+- **KV cache**: the memory holding attention keys and values for every token in context; it grows with context length and with concurrency (chapter 18).
 - **Latent space**: the compressed grid of numbers a diffusion model works in, between the encoder and the decoder (chapter 15).
 - **Latency**: the time from sending a request to getting a response; for streaming, often measured as time to first token.
 - **LLM-as-judge**: using a model to score another model's output against a rubric.
-- **MCP (Model Context Protocol)**: an open standard for connecting models to tool servers (chapter 8).
+- **MCP (Model Context Protocol)**: an open standard for connecting models to tool servers (chapters 8 and 17).
 - **Multimodal**: a model that accepts more than text as input, such as images, PDFs or audio (chapter 13).
 - **Negative prompt**: a list of things to leave out of a generated image, such as text or watermarks (chapter 15).
+- **Open weights**: a model whose trained parameters you can download, though usually not its training data or full recipe (chapter 18).
 - **Prompt injection**: instructions hidden in untrusted input that try to override your prompt.
+- **Quantization**: storing a model's weights in fewer bits, which shrinks the file and speeds up decoding at a small cost in quality (chapter 18).
 - **RAG (Retrieval-Augmented Generation)**: retrieving relevant data into the prompt so answers are grounded.
+- **Retrieval support**: the evidence behind one claim, ideally a quote that code can check against the cited passage (chapter 20).
 - **Reasoning model**: a model trained to think through a problem in a hidden scratchpad before answering; thinking tokens are billed (chapter 13).
 - **Reranking**: reordering retrieved candidates with a second model for better relevance.
 - **RLHF**: training on human preference rankings to make answers more helpful.
@@ -71,6 +80,6 @@
 - RAGAS: RAG evaluation metrics (docs.ragas.io)
 - LangChain and LlamaIndex: orchestration and retrieval frameworks
 - OpenAI Agents SDK and Google ADK: agent loops with tool use
-- Model Context Protocol (MCP): open standard for connecting models to tools and data; see chapter 8 (modelcontextprotocol.io)
+- Model Context Protocol (MCP): open standard for connecting models to tools and data; see chapters 8 and 17 (modelcontextprotocol.io)
 
 Pick one resource and build something small with it. Reading about RAG teaches less than one afternoon of making retrieval fail and fixing it.
