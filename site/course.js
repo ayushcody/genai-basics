@@ -9,7 +9,8 @@ window.COURSE = {
     "Build RAG and agent systems, and know when to fine-tune instead",
     "Evaluate and guard GenAI apps before they reach users",
     "Pick models, control cost and latency, and handle failures",
-    "Understand how voice agents are put together"
+    "Understand how voice agents are put together",
+    "Keep a long agent run working: context budgets, checkable citations and computer-use safety"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -33,6 +34,15 @@ window.COURSE = {
       { id:"ch14", src:"/videos/ch14/ch14-capstone.mp4", n:14, title:"Capstone: a small document Q&A app", dur:72, doc:"14-capstone.md", about:"Plan, build and ship a document Q&A assistant: golden questions first, the simplest pipeline, one change at a time, safe and production-shaped, then keep checking." },
       { id:"ch15", src:"/videos/ch15/ch15-image-and-video-generation.mp4", n:15, title:"Image and video generation", dur:90, doc:"15-image-and-video-generation.md", about:"How image models turn noise into pictures, the latent space shortcut, prompting like a shot list, editing instead of regenerating, and the cost and rules of video." },
       { id:"ch16", src:"/videos/ch16/ch16-coding-with-ai.mp4", n:16, title:"Coding with AI", dur:93, doc:"16-coding-with-ai.md", about:"Autocomplete, chat and coding agents, giving the assistant the right context, reviewing plausible-but-wrong code, and tests as the safety net." }
+    ]},
+    { title: "Building it yourself", lessons: [
+      { id:"ch17", n:17, title:"MCP: one protocol for tools and context", doc:"17-model-context-protocol.md", about:"Hosts, clients and servers, what a server exposes, the JSON-RPC messages behind tools/list and tools/call, the two kinds of error, and the security rules that stop a tool server becoming a hole." },
+      { id:"ch18", n:18, title:"Running models yourself", doc:"18-running-models-locally.md", about:"Open weights, quantization, the engines, and the arithmetic that tells you whether a model fits in memory before you download it." }
+    ]},
+    { title: "Current practice", lessons: [
+      { id:"ch19", n:19, title:"Context engineering", doc:"19-context-engineering.md", about:"Why answers get worse as the window fills, where the tokens actually go, and the three levers: compaction, clearing old tool results, and memory outside the window." },
+      { id:"ch20", n:20, title:"Agentic RAG", doc:"20-agentic-rag.md", about:"Why one retrieval pass fails a two-part question, the decompose, search, rerank and answer loop, and citations that code can check." },
+      { id:"ch21", n:21, title:"Computer-use and browser agents", doc:"21-computer-use-agents.md", about:"Agents that click and type, how well they actually do on long real tasks, and the harness that makes them safe: re-observe, verify state, ask the user, stop." }
     ]}
   ]
 };
