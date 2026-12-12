@@ -279,6 +279,125 @@ def test_diff_review_flags_risks():
     assert diff_review.review("nothing here")[0]["severity"] == "high"
 
 
+def test_mcp_server_tool_flow():
+    import mcp_server as ms
+    meta = {"io.modelcontextprotocol/protocolVersion": ms.PROTOCOL_VERSION}
+
+    def call(method, params):
+        return ms.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+
+    discover = call("server/discover", {"_meta": meta})
+    assert discover["result"]["supportedVersions"] == [ms.PROTOCOL_VERSION]
+    assert "tools" in discover["result"]["capabilities"]
+
+    listing = call("tools/list", {"_meta": meta})
+    assert [t["name"] for t in listing["result"]["tools"]] == ["word_count", "now_utc"]
+    assert all("inputSchema" in t for t in listing["result"]["tools"])
+
+    ok = call("tools/call", {"_meta": meta, "name": "word_count", "arguments": {"text": "two words"}})
+    assert ok["result"]["content"][0]["text"].startswith("2 words")
+    assert ok["result"]["isError"] is False
+
+    # A bad argument is a tool execution error: a normal result the model can act on.
+    bad = call("tools/call", {"_meta": meta, "name": "word_count", "arguments": {"txt": "x"}})
+    assert "error" not in bad and bad["result"]["isError"] is True
+
+    # An unknown tool and a missing protocol version are protocol errors.
+    assert call("tools/call", {"_meta": meta, "name": "nope", "arguments": {}})["error"]["code"] == -32602
+    assert call("tools/list", {})["error"]["code"] == -32600
+    assert call("no/such/method", {"_meta": meta})["error"]["code"] == -32601
+
+    # A notification carries no id and gets no reply.
+    assert ms.handle({"jsonrpc": "2.0", "method": "notifications/tools/list_changed", "params": {}}) is None
+
+
+def test_local_model_fit_matches_hand_calculation():
+    import local_model_fit as fit
+    p = fit.plan(weight_gib=4.68, layers=36, kv_heads=8, head_dim=128, context=40960)
+    assert abs(p["kv_gib"] - 5.62) < 0.01, p  # 2*36*8*128*40960*2 bytes
+    assert abs(p["total_gib"] - (4.68 + 5.62 + fit.OVERHEAD_GIB)) < 0.02, p
+    # Four users at 16 bits need four times the cache; an 8-bit cache halves it.
+    one_user = fit.kv_cache_gib(36, 8, 128, 40960)
+    four_users = fit.kv_cache_gib(36, 8, 128, 40960, slots=4)
+    assert abs(four_users - 4 * one_user) < 1e-9, (one_user, four_users)
+    assert abs(fit.kv_cache_gib(36, 8, 128, 40960, slots=4, bytes_per_element=1) - four_users / 2) < 1e-9
+    assert fit.smallest_card_that_fits(10.8) == "12 GB"
+    assert fit.smallest_card_that_fits(11) == "12 GB"
+    assert fit.smallest_card_that_fits(60).startswith("none")
+
+
+def test_context_budget_clears_and_compacts():
+    import context_budget as cb
+    messages = cb.sample_transcript()
+    before = cb.budget_report(messages)
+    assert before["over"] is False and before["used"] > 3000, before
+
+    cleared = cb.clear_tool_results(messages, keep_last=1)
+    after = cb.budget_report(cleared)
+    assert after["used"] < before["used"]
+    assert cleared[3]["content"].startswith("[cleared")  # old payload dropped
+    assert cleared[-2]["content"].startswith("result 5")  # newest result kept
+    assert cleared[-2]["name"] == "search"  # the record of the call survives
+
+    compacted = cb.compact(cleared, keep_recent=4)
+    assert compacted[0]["compacted"] is True
+    assert "CONSTRAINT: never invent a citation." in compacted[0]["content"]
+    assert cb.budget_report(compacted)["used"] <= after["used"]
+    assert cb.estimate_tokens("abcd") == 1
+
+    memory = cb.Memory()
+    memory.add("decision", "cite both documents")
+    memory.add("open", "whether policy B covers add-ons")
+    assert memory.render(kinds=["decision"]) == "- (decision) cite both documents"
+
+
+def test_agentic_rag_answers_and_checks_citations():
+    import agentic_rag as ar
+    question = ("I bought the annual plan in March. Can I still get a refund after 40 days, "
+                "and does it cover the add-on course?")
+    assert len(ar.decompose(question)) == 2
+
+    result = ar.answer(question)
+    assert result["status"] == "ok", result
+    assert {c["source"] for c in result["claims"]} == {"refunds", "addons"}
+    assert any("45 days" in c["claim"] for c in result["claims"]), result["claims"]
+    assert result["problems"] == []
+
+    fabricated = ar.verify_citations([{"claim": "Annual plans can be refunded within 60 days.",
+                                       "source": "refunds"}])
+    assert fabricated and "does not appear" in fabricated[0]["why"]
+
+    nothing = ar.answer("Do you sell gift cards in bulk?")
+    assert nothing["status"] == "partial" and nothing["missing"]
+    assert len(nothing["trace"]) <= 2  # one pass per round, no runaway loop
+
+
+def test_browser_agent_guards_and_verifies():
+    import browser_agent as ba
+    catalog = ba.Shop().observe()
+    policy = ba.Policy()
+    assert policy.check({"action": "click", "ref": "n6"}, catalog)[0] == "deny"  # stale ref
+    assert policy.check({"action": "click", "ref": "n3"}, catalog)[0] == "allow"
+    cart = {"version": 2, "page": "cart",
+            "nodes": [{"ref": "n6", "role": "button", "name": "Place order"}]}
+    assert policy.check({"action": "click", "ref": "n6"}, cart)[0] == "ask"
+    assert ba.Policy(approved={"Place order"}).check({"action": "click", "ref": "n6"}, cart)[0] == "allow"
+
+    order = [{"action": "type", "ref": "n2", "text": "2"}, {"action": "click", "ref": "n3"},
+             {"action": "click", "ref": "n4"}, {"action": "click", "ref": "n6"}]
+    goal = {"cart": 2, "ordered": True}
+    assert ba.run(goal, ba.Shop(), ba.scripted(order), ba.Policy())["status"] == "needs_approval"
+    done = ba.run(goal, ba.Shop(), ba.scripted(order), ba.Policy(approved={"Place order"}))
+    assert done["status"] == "done"
+    recovered = ba.run(goal, ba.Shop(), ba.scripted([{"action": "finish"}] + order),
+                       ba.Policy(approved={"Place order"}))
+    assert recovered["status"] == "done"
+    assert "claim rejected" in recovered["history"][0]["error"]
+    limited = ba.run({"cart": 5, "ordered": True}, ba.Shop(), ba.scripted(order),
+                     ba.Policy(approved={"Place order"}), max_steps=4)
+    assert limited["status"] == "step_limit"
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -297,4 +416,9 @@ if __name__ == "__main__":
     test_tool_policy_decisions()
     test_prompt_spec_builds_flags_and_varies()
     test_diff_review_flags_risks()
+    test_mcp_server_tool_flow()
+    test_local_model_fit_matches_hand_calculation()
+    test_context_budget_clears_and_compacts()
+    test_agentic_rag_answers_and_checks_citations()
+    test_browser_agent_guards_and_verifies()
     print("ALL TESTS PASSED")
