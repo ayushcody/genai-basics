@@ -30,11 +30,16 @@ You only need basic programming knowledge (any language). The code examples use 
 14. [Capstone: design, build and ship a small GenAI app](docs/14-capstone.md)
 15. [Image and video generation: diffusion, prompting and editing](docs/15-image-and-video-generation.md)
 16. [Coding with AI: assistants, agents and review habits](docs/16-coding-with-ai.md)
+17. [MCP: one protocol for tools and context](docs/17-model-context-protocol.md)
+18. [Running models yourself: open weights, quantization and fit](docs/18-running-models-locally.md)
+19. [Context engineering: what actually goes in the window](docs/19-context-engineering.md)
+20. [Agentic RAG: search as a tool, with citations you can check](docs/20-agentic-rag.md)
+21. [Computer-use and browser agents](docs/21-computer-use-agents.md)
 
 Runnable examples live in [examples/](examples/).
 
 ## Suggested path
 
-Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 and 16 stand alone; read them any time after chapter 1. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
+Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 to 21 stand alone; read them any time after chapter 1, though chapter 17 assumes chapter 4's function calling, chapter 18 builds on chapter 1's tokens, chapter 19 assumes chapters 4 and 10, chapter 20 builds on chapters 3 and 9, and chapter 21 needs chapters 4 and 12. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
 
 After reading, run the examples in [examples/](examples/) and modify them. Changing a working example teaches faster than reading another chapter.
