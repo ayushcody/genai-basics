@@ -27,12 +27,17 @@ The scripts use the OpenAI Python client. You can point them at an OpenAI-compat
 | `prompt_spec.py` | Build image prompts as a shot list, flag vague ones, vary one knob at a time; runs offline | 15 |
 | `diff_review.py` | Checklist for reviewing AI-written diffs: deleted tests, secrets, debug prints, oversize changes; runs offline | 16 |
 | `extract_validate.py` | Extract structured data from a document, validate it with code (fields, dates, totals), retry once, then hand off to a human; runs offline with a fake model | 13 |
+| `mcp_server.py` | A minimal MCP server and a client that drives it over stdio: JSON-RPC messages, protocol errors versus tool errors; runs offline | 17 |
+| `local_model_fit.py` | Weights plus KV cache arithmetic: whether an open-weight model fits, for one user and for several; runs offline | 18 |
+| `context_budget.py` | A token budget by role, clearing old tool results, compaction that keeps constraints, and a memory file; runs offline | 19 |
+| `agentic_rag.py` | Decompose, search, rerank, answer with a quote per claim, verify the quotes, abstain when nothing supports the question; runs offline | 20 |
+| `browser_agent.py` | A computer-use loop against a fake page: stale refs refused, irreversible steps gated, finish claims verified against state; runs offline | 21 |
 | `test_examples.py` | Offline tests for the example logic, using mocked API responses (run `python test_examples.py`) | 5 |
 
 Run them, then break them: drop the context instruction, remove a chunk. Watching a working example fail teaches more than a second reading.
 
 ## Verification status
 
-The scripts require API credentials and an OPENAI_MODEL value to make live calls; without them they stop before any API request. They intentionally do not hardcode a chat model, because model availability changes over time. The non-network logic (chunking, retrieval ordering, similarity math, prompt construction, safe arithmetic, agent loop control, JSON parsing, request shapes) is covered by `test_examples.py`, which runs offline against the `openai` Python SDK v3.51 with mocked API responses. Live API calls themselves were not executed while preparing this repo.
+The scripts require API credentials and an OPENAI_MODEL value to make live calls; without them they stop before any API request. They intentionally do not hardcode a chat model, because model availability changes over time. The non-network logic (chunking, retrieval ordering, similarity math, prompt construction, safe arithmetic, agent loop control, JSON parsing, request shapes, JSON-RPC dispatch, memory arithmetic, context budgeting, citation checking, browser-agent policy and verification) is covered by `test_examples.py`, which runs offline against the `openai` Python SDK v3.51 with mocked API responses. Live API calls themselves were not executed while preparing this repo.
 
 Neither script sends a temperature parameter. If you experiment with it, first check whether your chosen model supports it. Endpoint compatibility also depends on support for Chat Completions and the message roles used here.
