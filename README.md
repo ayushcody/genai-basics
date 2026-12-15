@@ -35,11 +35,13 @@ You only need basic programming knowledge (any language). The code examples use 
 19. [Context engineering: what actually goes in the window](docs/19-context-engineering.md)
 20. [Agentic RAG: search as a tool, with citations you can check](docs/20-agentic-rag.md)
 21. [Computer-use and browser agents](docs/21-computer-use-agents.md)
+22. [Tracing an agent run: spans, and how to read them](docs/22-tracing-agent-runs.md)
+23. [Prompt caching and batching: paying less for the same tokens](docs/23-prompt-caching-and-batching.md)
 
 Runnable examples live in [examples/](examples/).
 
 ## Suggested path
 
-Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 to 21 stand alone; read them any time after chapter 1, though chapter 17 assumes chapter 4's function calling, chapter 18 builds on chapter 1's tokens, chapter 19 assumes chapters 4 and 10, chapter 20 builds on chapters 3 and 9, and chapter 21 needs chapters 4 and 12. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
+Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 to 23 stand alone; read them any time after chapter 1, though chapter 17 assumes chapter 4's function calling, chapter 18 builds on chapter 1's tokens, chapter 19 assumes chapters 4 and 10, chapter 20 builds on chapters 3 and 9, chapter 21 needs chapters 4 and 12, chapter 22 needs chapters 4 and 10, and chapter 23 needs chapters 10 and 19. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
 
 After reading, run the examples in [examples/](examples/) and modify them. Changing a working example teaches faster than reading another chapter.
