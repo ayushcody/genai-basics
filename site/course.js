@@ -42,7 +42,9 @@ window.COURSE = {
     { title: "Current practice", lessons: [
       { id:"ch19", n:19, title:"Context engineering", doc:"19-context-engineering.md", about:"Why answers get worse as the window fills, where the tokens actually go, and the three levers: compaction, clearing old tool results, and memory outside the window." },
       { id:"ch20", n:20, title:"Agentic RAG", doc:"20-agentic-rag.md", about:"Why one retrieval pass fails a two-part question, the decompose, search, rerank and answer loop, and citations that code can check." },
-      { id:"ch21", n:21, title:"Computer-use and browser agents", doc:"21-computer-use-agents.md", about:"Agents that click and type, how well they actually do on long real tasks, and the harness that makes them safe: re-observe, verify state, ask the user, stop." }
+      { id:"ch21", n:21, title:"Computer-use and browser agents", doc:"21-computer-use-agents.md", about:"Agents that click and type, how well they actually do on long real tasks, and the harness that makes them safe: re-observe, verify state, ask the user, stop." },
+      { id:"ch22", n:22, title:"Tracing an agent run", doc:"22-tracing-agent-runs.md", about:"One run as a tree of spans in the OpenTelemetry GenAI shape: a span per model call and per tool call, retries as siblings, tokens counted once, and five questions that find where a run broke." },
+      { id:"ch23", n:23, title:"Prompt caching and batching", doc:"23-prompt-caching-and-batching.md", about:"Why prompt layout decides the cache hit rate, the write premium against the read discount, the break-even hit rate, and when to move work to a batch API." }
     ]}
   ]
 };
