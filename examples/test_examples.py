@@ -398,6 +398,81 @@ def test_browser_agent_guards_and_verifies():
     assert limited["status"] == "step_limit"
 
 
+def test_trace_run_shape_and_attribution():
+    import trace_run as tr
+    rec = tr.run()
+    tree = rec.tree()
+    assert tree["name"] == "invoke_agent triage-agent"
+    assert tree["attributes"]["gen_ai.operation.name"] == "invoke_agent"
+    calls = tree["children"]
+    assert [c["name"] for c in calls] == ["chat demo-chat-1"] * 3
+    # tool spans hang off the model call that asked for them, not off the run
+    assert [c["name"] for c in calls[0]["children"]] == ["execute_tool search_docs"]
+    assert calls[0]["children"][0]["parent_span_id"] == calls[0]["span_id"]
+    # the failure is attributed to the right parent span
+    failed = tr.failures(tree)
+    assert len(failed) == 1
+    assert failed[0]["error.type"] == "ToolError"
+    assert failed[0]["path"] == ["invoke_agent triage-agent", "chat demo-chat-1",
+                                 "execute_tool lookup_order"]
+    # the retry is a sibling of the failed attempt, not nested inside it
+    attempts = calls[1]["children"]
+    assert len(attempts) == 2
+    assert attempts[0]["status"] == "STATUS_CODE_ERROR"
+    assert attempts[1]["status"] == "STATUS_CODE_UNSET"
+    assert attempts[0]["parent_span_id"] == attempts[1]["parent_span_id"] == calls[1]["span_id"]
+    assert attempts[1]["parent_span_id"] != attempts[0]["span_id"]
+    # per-call token counts sum to the run total, counted once
+    assert tr.run_tokens(tree) == {"input": 3920, "output": 285}
+    assert tree["attributes"]["gen_ai.usage.input_tokens"] == 3920
+    assert tree["attributes"]["gen_ai.usage.output_tokens"] == 285
+    assert tr.check_token_rollup(tree) == []
+    # children sit inside their parent's time
+    for node in tr.walk(tree):
+        assert node["duration_ms"] >= sum(c["duration_ms"] for c in node["children"])
+    # the OTLP export carries the same tree
+    spans = rec.to_otlp()["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    assert len(spans) == 7
+    assert all(s["traceId"] == rec.trace_id for s in spans)
+    assert sum(1 for s in spans if s["status"]["code"] == "STATUS_CODE_ERROR") == 1
+    assert [s["name"] for s in spans if not s["parentSpanId"]] == ["invoke_agent triage-agent"]
+
+
+def test_prompt_cache_layout_cost_and_route():
+    import prompt_cache as pc
+    # the timestamp above the instructions means nothing is reusable
+    assert pc.reusable_prefix(pc.BLOCKS) == 0
+    laid = pc.layout(pc.BLOCKS)
+    keys = [b["key"] for b in laid["blocks"]]
+    assert keys == ["instructions", "tools", "policy", "requested_at", "question"]
+    assert keys.index("requested_at") > keys.index("policy")  # volatile after the prefix
+    assert laid["cacheable_tokens"] == 19540
+    assert laid["breakpoint"] == 2 and laid["blocks"][2]["key"] == "policy"
+    marked = pc.mark_cache_control(laid["blocks"], laid["breakpoint"])
+    assert [b["key"] for b in marked if "cache_control" in b] == ["policy"]
+    assert pc.reusable_prefix(marked) == 19540
+
+    # hand-worked: 10 x 20,000 x $3/1M = $0.60, cached (1.25 + 9 x 0.1) x $0.06 = $0.129
+    cost = pc.cost_model(20000, 10)
+    assert cost["no_cache"] == 0.6 and cost["cached"] == 0.129
+    assert cost["saving"] == 0.471 and cost["saving_pct"] == 78.5
+    assert cost["break_even_hit_rate"] == 0.0309
+    # three of nine later requests hitting: (1.25 + 0.3 + 6) x $0.06
+    assert pc.cost_model(20000, 10, hits=3)["cached"] == 0.453
+
+    # a 2x write needs three uses, and a higher hit rate than a 1.25x write
+    assert round(pc.break_even_hit_rate(1.25, 0.1, 2), 4) == 0.2778
+    assert pc.break_even_hit_rate(2.0, 0.1, 2) == 1.0  # cannot pay off in two uses
+    assert round(pc.break_even_hit_rate(2.0, 0.1, 10), 4) == 0.1235
+    assert round(pc.break_even_hit_rate(1.25, 0.1, 10), 4) == 0.0309
+
+    # batch only above the size threshold and with time to spare
+    assert pc.choose_route(2000, 6)["route"] == "batch"
+    assert pc.choose_route(2000, 6)["batch_price"] == 1.5
+    assert pc.choose_route(199, 6)["route"] == "sync"
+    assert pc.choose_route(2000, 0.5)["route"] == "sync"
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -421,4 +496,6 @@ if __name__ == "__main__":
     test_context_budget_clears_and_compacts()
     test_agentic_rag_answers_and_checks_citations()
     test_browser_agent_guards_and_verifies()
+    test_trace_run_shape_and_attribution()
+    test_prompt_cache_layout_cost_and_route()
     print("ALL TESTS PASSED")
