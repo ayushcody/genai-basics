@@ -10,7 +10,7 @@ window.COURSE = {
     "Evaluate and guard GenAI apps before they reach users",
     "Pick models, control cost and latency, and handle failures",
     "Understand how voice agents are put together",
-    "Keep a long agent run working: context budgets, checkable citations and computer-use safety"
+    "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -44,7 +44,10 @@ window.COURSE = {
       { id:"ch20", n:20, title:"Agentic RAG", doc:"20-agentic-rag.md", about:"Why one retrieval pass fails a two-part question, the decompose, search, rerank and answer loop, and citations that code can check." },
       { id:"ch21", n:21, title:"Computer-use and browser agents", doc:"21-computer-use-agents.md", about:"Agents that click and type, how well they actually do on long real tasks, and the harness that makes them safe: re-observe, verify state, ask the user, stop." },
       { id:"ch22", n:22, title:"Tracing an agent run", doc:"22-tracing-agent-runs.md", about:"One run as a tree of spans in the OpenTelemetry GenAI shape: a span per model call and per tool call, retries as siblings, tokens counted once, and five questions that find where a run broke." },
-      { id:"ch23", n:23, title:"Prompt caching and batching", doc:"23-prompt-caching-and-batching.md", about:"Why prompt layout decides the cache hit rate, the write premium against the read discount, the break-even hit rate, and when to move work to a batch API." }
+      { id:"ch23", n:23, title:"Prompt caching and batching", doc:"23-prompt-caching-and-batching.md", about:"Why prompt layout decides the cache hit rate, the write premium against the read discount, the break-even hit rate, and when to move work to a batch API." },
+      { id:"ch24", n:24, title:"Agent memory that survives the session", doc:"24-agent-memory.md", about:"What to store and what never to, extraction with a key, merge and supersede so a contradiction keeps its history, TTL expiry, recall inside a token budget, and why a memory that reads like an instruction is data." },
+      { id:"ch25", n:25, title:"Testing agents", doc:"25-testing-agents.md", about:"Outcome, trajectory and consistency: tool precision and recall against a gold run, plan scored apart from execution, pass^k for reliability, and a judge calibrated against human labels instead of trusted." },
+      { id:"ch26", n:26, title:"Agents that survive a crash", doc:"26-durable-agents.md", about:"The journal as the state, write-ahead steps, resume and replay, idempotency keys for tools that move money, long waits as durable timers, a spend ceiling, and a corrupted journal that fails loudly." }
     ]}
   ]
 };
