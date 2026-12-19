@@ -607,6 +607,244 @@ def test_durable_run_resume_ceiling_and_corruption():
         pass
 
 
+def test_schema_guard_validate_strict_and_repair():
+    import schema_guard as sg
+
+    good = sg.parse_json(sg.GOOD)
+    assert sg.validate(good, sg.INVOICE_SCHEMA) == []
+
+    # a missing field names the field
+    missing = dict(good)
+    missing.pop("currency")
+    assert sg.validate(missing, sg.INVOICE_SCHEMA) == ["$.currency: required field is missing"]
+
+    # an extra field is rejected, and the path says which one
+    extra = dict(good, discount=10)
+    errors = sg.validate(extra, sg.INVOICE_SCHEMA)
+    assert errors == ["$.discount: unexpected field"], errors
+
+    # wrong type, bad enum, bad pattern, and a nested item error
+    assert sg.validate(dict(good, total="1205"), sg.INVOICE_SCHEMA) == [
+        "$.total: expected number, got str"]
+    assert "is not one of" in sg.validate(dict(good, currency="GBP"), sg.INVOICE_SCHEMA)[0]
+    assert "does not match" in sg.validate(dict(good, due_date="15 Dec 2026"), sg.INVOICE_SCHEMA)[0]
+    nested = sg.parse_json(sg.GOOD)
+    nested["line_items"][1]["amount"] = "225"
+    assert sg.validate(nested, sg.INVOICE_SCHEMA) == [
+        "$.line_items[1].amount: expected number, got str"]
+    assert sg.validate({"vendor": "x"}, sg.INVOICE_SCHEMA)  # required fields are all reported
+
+    # strict mode requires everything, at every level
+    strict = sg.strict(sg.INVOICE_SCHEMA)
+    assert strict["required"] == ["vendor", "total", "currency", "due_date", "line_items"]
+    assert strict["properties"]["line_items"]["items"]["required"] == ["description", "amount"]
+    assert strict["additionalProperties"] is False
+
+    # fenced JSON is read; prose is not
+    assert sg.parse_json("```json\n" + sg.GOOD + "\n```")["vendor"] == "Northwind Paper"
+    try:
+        sg.parse_json("I could not read this invoice.")
+        assert False, "should have raised"
+    except ValueError:
+        pass
+
+    # one bad attempt, then clean
+    model = sg.ScriptedModel([sg.MISSING_CURRENCY, sg.GOOD])
+    out = sg.extract(sg.DOC, model)
+    assert out["ok"] is True and out["attempts"] == 2
+    assert model.prompts[1]["feedback"] == ["$.currency: required field is missing"]
+
+    # schema-valid but the arithmetic is wrong: the business check catches it
+    model = sg.ScriptedModel([sg.BAD_ARITHMETIC, sg.GOOD])
+    out = sg.extract(sg.DOC, model)
+    assert out["attempts"] == 2
+    assert "line items sum to 1145.00" in model.prompts[1]["feedback"][0]
+
+    # never right: refuse instead of returning the last plausible object
+    model = sg.ScriptedModel([sg.MISSING_CURRENCY, sg.BAD_ARITHMETIC, "not json at all"])
+    out = sg.extract(sg.DOC, model)
+    assert out["ok"] is False and out["value"] is None and out["attempts"] == 3
+
+
+def test_model_router_chains_cost_and_thresholds():
+    import model_router as mr
+
+    # capability decides the chain before price does
+    assert mr.route("classify") == ["small", "mid", "frontier"]
+    assert mr.route("summarise") == ["mid", "frontier"]
+    assert mr.route("reason") == ["frontier"]
+    try:
+        mr.route("vision")
+        assert False, "should have raised"
+    except ValueError:
+        pass
+
+    by_id = {r["id"]: r for r in mr.REQUESTS}
+    easy = mr.run(by_id["r1"], mr.scripted)
+    assert easy["model"] == "small" and easy["escalated"] is False
+
+    # unsure on the cheap model, confident on the next one up
+    unsure = mr.run(by_id["r2"], mr.scripted)
+    assert [a["model"] for a in unsure["attempts"]] == ["small", "mid"]
+    assert unsure["model"] == "mid" and unsure["escalated"] is True
+
+    # a failing call falls through to the next model
+    failed = mr.run(by_id["r4"], mr.scripted)
+    assert failed["attempts"][0]["status"] == "error"
+    assert failed["model"] == "frontier" and failed["status"] == "ok"
+
+    # nothing clears the bar: the best answer is returned but marked
+    low = mr.run(by_id["r5"], mr.scripted, threshold=0.95)
+    assert low["status"] == "low_confidence" and low["model"] == "frontier"
+
+    # cost counts every attempt, not just the last one
+    spent = mr.cost(unsure["attempts"], by_id["r2"]["tokens_in"], by_id["r2"]["tokens_out"])
+    only_mid = mr.cost([{"model": "mid", "status": "ok", "confidence": 0.88}],
+                       by_id["r2"]["tokens_in"], by_id["r2"]["tokens_out"])
+    assert spent > only_mid
+
+    measured = mr.measure(mr.REQUESTS, mr.scripted)
+    rows = {row["threshold"]: row for row in measured["rows"]}
+    assert rows[0.3]["wrong"] > rows[0.9]["wrong"]      # cheap and careless
+    assert rows[0.9]["cost"] > measured["baseline"]      # careful and pointless
+    assert rows[0.6]["cost"] < measured["baseline"]      # the useful middle
+
+
+def test_multi_agent_fanout_conflict_and_budget():
+    import multi_agent as ma
+
+    subtasks = ma.plan(ma.TASK, ["A", "B", "C"])
+    assert [s["doc"] for s in subtasks] == ["A", "B", "C"]
+    assert all("refund" in s["question"].lower() for s in subtasks)
+
+    out = ma.supervise(ma.TASK, ["A", "B", "C"])
+    assert out["calls"] == 3
+    assert out["answer"]["gaps"] == []
+    conflict = out["answer"]["conflicts"][0]
+    assert conflict["field"] == "refund_window"
+    assert conflict["values"] == [
+        {"value": "14 days", "sources": ["B"]},
+        {"value": "30 days", "sources": ["A", "C"]},
+    ]
+    assert "disagree" in out["answer"]["text"]
+
+    # the baseline answers from one voice and never sees the disagreement
+    one = ma.single_agent(ma.TASK)
+    assert one["answer"]["conflicts"] == []
+    assert one["answer"]["text"] == "refund_window: 30 days"
+    assert one["tokens"] < out["tokens"]  # the supervisor costs more
+
+    # a dead worker becomes a gap, not a silent omission
+    partial = ma.supervise(ma.TASK, ["A", "B", "C"], fail=("B",))
+    assert partial["answer"]["gaps"] == ["B"]
+    assert "30 days" in partial["answer"]["text"]
+
+    # a budget too small to cover every document leaves the rest as gaps
+    capped = ma.supervise(ma.TASK, ["A", "B", "C"], budget=2)
+    assert capped["calls"] == 2 and capped["answer"]["gaps"] == ["C"]
+
+    # merging removes repeats but keeps different sources for the same value
+    dupes = [ma.worker({"doc": "A"}), ma.worker({"doc": "A"}), ma.worker({"doc": "C"})]
+    merged = ma.merge(dupes)
+    assert len(merged) == 2
+    assert {c["source"] for c in merged} == {"A", "C"}
+
+
+def test_approval_gate_binding_expiry_and_batch():
+    import approval_gate as ag
+
+    assert ag.classify("read_file", {}) == "low"
+    assert ag.classify("send_email", {}) == "medium"
+    assert ag.classify("charge", {"amount": 120}) == "medium"
+    assert ag.classify("charge", {"amount": 5000}) == "high"
+    assert ag.classify("something_new", {}) == "high"  # unknown actions fail closed
+
+    gate = ag.Gate(ttl_seconds=300)
+    now = 1_000_000
+
+    read = gate.submit("read_file", {"path": "/tmp/a.csv"}, now=now)
+    assert read["decision"] == "auto"
+    assert gate.execute(read["token"], read["args"], now=now)["ok"] is True
+    assert gate.interruptions == 0
+
+    charge = gate.submit("charge", {"amount": 120, "account": "acct_1"}, now=now)
+    assert charge["decision"] == "pending" and gate.interruptions == 1
+    assert gate.execute(charge["token"], charge["args"], now=now)["reason"] == "not approved yet"
+    assert gate.decide(charge["token"], "approve", now=now + 10) == "approved"
+    assert gate.execute(charge["token"], charge["args"], now=now + 20)["ok"] is True
+    assert gate.execute(charge["token"], charge["args"], now=now + 30)["reason"] == "already executed"
+
+    # an approval is bound to the arguments it was granted for
+    mail = gate.submit("send_email", {"to": "ops@example.com", "subject": "s"}, now=now)
+    gate.decide(mail["token"], "approve", now=now + 10)
+    widened = {"to": "everyone@example.com", "subject": "s"}
+    assert gate.execute(mail["token"], widened, now=now + 20)["reason"] ==         "approved for different arguments"
+    assert gate.execute(mail["token"], mail["args"], now=now + 20)["ok"] is True
+
+    # silence is a refusal, not an approval
+    big = gate.submit("charge", {"amount": 5000, "account": "acct_1"}, now=now)
+    assert big["risk"] == "high"
+    assert gate.decide(big["token"], "approve", now=now + 400) == "expired, denied by default"
+    assert gate.execute(big["token"], big["args"], now=now + 401)["reason"] == "denied"
+
+    # one prompt for three messages, three tokens, no widening
+    gate2 = ag.Gate()
+    for i in range(3):
+        gate2.submit("send_email", {"to": "customer%d@example.com" % i, "subject": "order"}, now=now)
+    groups = gate2.batches(now=now)
+    assert len(groups) == 1 and len(groups[0]) == 3
+    assert gate2.approve_batch(groups[0], "approve", now=now + 5) == ["approved"] * 3
+    first, second = groups[0][0], groups[0][1]
+    assert gate2.execute(first["token"], first["args"], now=now + 6)["ok"] is True
+    assert gate2.execute(second["token"], first["args"], now=now + 6)["reason"] ==         "approved for different arguments"
+
+
+def test_privacy_pipeline_redact_project_retention():
+    import privacy_pipeline as pp
+
+    assert pp.luhn_ok("4111111111111111") is True
+    assert pp.luhn_ok("4111111111111112") is False
+
+    redacted, vault = pp.redact(pp.TICKET)
+    assert "priya.nair@example.com" not in redacted
+    assert "98765" not in redacted
+    assert "4111 1111" not in redacted
+    assert "8891" in redacted  # an order id is not a card, and Luhn says so
+    assert sorted(vault.map) == ["<CARD_1>", "<EMAIL_1>", "<PHONE_1>"]
+
+    # the same value twice gets the same placeholder
+    twice, _ = pp.redact("mail a@b.com, then a@b.com again")
+    assert twice.count("<EMAIL_1>") == 2 and "<EMAIL_2>" not in twice
+
+    # restore puts the real values back for the user, not for the model
+    reply = "Refund queued on <CARD_1>, receipt to <EMAIL_1>."
+    restored = pp.restore(reply, vault)
+    assert "4111 1111 1111 1111" in restored and "priya.nair@example.com" in restored
+    assert "<CARD_1>" not in restored
+
+    payload = {"ticket_text": redacted, "order_id": "8891", "customer_name": "Priya Nair",
+               "internal_note": "escalated"}
+    kept, dropped = pp.project(payload, pp.ALLOWED)
+    assert sorted(kept) == ["order_id", "ticket_text"]
+    assert dropped == ["customer_name", "internal_note"]
+
+    # the log records shape and a hash, never the content
+    events = []
+    pp.log_event(events, "refund_requested", pp.TICKET, now=1_000_000)
+    blob = json.dumps(events) if "json" in dir() else str(events)
+    assert "priya.nair@example.com" not in blob and "4111" not in blob
+    assert events[0]["action"] == "refund_requested" and events[0]["chars"] == len(pp.TICKET)
+
+    # retention removes old content and keeps the audit row
+    store = pp.Retention()
+    day = 86400
+    store.add({"ticket": "old"}, now=1_000_000)
+    store.add({"ticket": "new"}, now=1_000_000 + 20 * day)
+    store.add({"action": "refund"}, now=1_000_000, kind="audit")
+    assert store.purge(now=1_000_000 + 45 * day, days=30) == 1
+    assert store.stats() == {"content": 1, "audit": 1}
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -635,4 +873,9 @@ if __name__ == "__main__":
     test_agent_memory_write_policy_merge_and_recall()
     test_trajectory_eval_scores_runs_and_pass_k()
     test_durable_run_resume_ceiling_and_corruption()
+    test_schema_guard_validate_strict_and_repair()
+    test_model_router_chains_cost_and_thresholds()
+    test_multi_agent_fanout_conflict_and_budget()
+    test_approval_gate_binding_expiry_and_batch()
+    test_privacy_pipeline_redact_project_retention()
     print("ALL TESTS PASSED")
