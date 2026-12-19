@@ -55,6 +55,7 @@ This matches chapter 3's rule of thumb: fine-tune for behavior, RAG for knowledg
 - Inference pricing for fine-tuned models varies by provider and model; check the current pricing page before committing.
 - Treat behavior changes like code changes: keep the dataset, training configuration, and evaluation results together so you can reproduce or roll back.
 - Providers deprecate base models. A fine-tuned model may need retraining when its base model is retired.
+- One dated change worth knowing: OpenAI's self-serve fine-tuning API and dashboard shut down on 15 December 2026, ahead of the 6 January 2027 cutoff it had announced. Existing fine-tuned models keep serving until their base model retires, but new jobs need a LoRA run on open weights or another provider. Check the current deprecation page before planning a training run.
 
 ## Try it
 

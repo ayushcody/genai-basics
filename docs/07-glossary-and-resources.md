@@ -4,7 +4,9 @@
 
 - **Agent**: a system where an LLM decides which tools to call, in a loop, to reach a goal.
 - **Agentic RAG**: retrieval called as a tool inside a loop: decompose the question, search per part, rerank, then answer with checkable quotes (chapter 20).
+- **Approval token**: a single-use, expiring grant bound to one exact action and its arguments, consumed when the action runs (chapter 30).
 - **Autocomplete**: inline suggestions of the next few lines of code as you type (chapter 16).
+- **Cascade**: trying a cheap model first and moving up only when the answer is weak or the call fails (chapter 28).
 - **Chain-of-thought**: prompting the model to reason step by step before the final answer.
 - **Chunk**: a passage of a source document, the unit of storage and retrieval in RAG.
 - **Coding agent**: an agent loop pointed at your repository: it reads files, edits them and runs tests to reach a goal (chapter 16).
@@ -12,12 +14,16 @@
 - **Computer use**: an agent driving a screen or browser with clicks and keystrokes instead of an API (chapter 21).
 - **Context rot**: the drop in a model's accuracy as the input grows, even below the context limit (chapter 19).
 - **Context window**: the maximum number of tokens a model can consider at once.
+- **Cost per successful task**: total spend, retries and corrections included, divided by the tasks that actually succeeded; the number routing should improve (chapter 28).
 - **Diffusion model**: a model that generates images or video by removing noise step by step, guided by the prompt (chapter 15).
 - **Embedding**: a vector that represents text so similar meanings have similar vectors.
+- **Escalation**: sending a request to a stronger model because the cheap one was unsure, as opposed to a fallback after a failure (chapter 28).
 - **Eval**: a repeatable test that scores model or system output.
+- **Fallback**: retrying on another model or provider because the first call broke, not because the answer was weak (chapter 28).
 - **Few-shot**: prompting with examples of the input-output behavior you want.
 - **Fine-tuning**: additional training of a model on your examples to change its behavior.
 - **Function calling / tool use**: the model returns a structured request for your code to run a function.
+- **Handoff**: one agent passing a conversation or task to a specialist that then owns it (chapter 29).
 - **GGUF**: the file format llama.cpp and Ollama load quantized models from (chapter 18).
 - **Golden dataset**: curated test inputs with known-good outputs or pass criteria.
 - **Hallucination**: fluent, confident output that is wrong.
@@ -37,17 +43,23 @@
 - **Prompt injection**: instructions hidden in untrusted input that try to override your prompt.
 - **Quantization**: storing a model's weights in fewer bits, which shrinks the file and speeds up decoding at a small cost in quality (chapter 18).
 - **RAG (Retrieval-Augmented Generation)**: retrieving relevant data into the prompt so answers are grounded.
+- **Retention**: how long a class of data is kept, and the job that enforces it (chapter 31).
 - **Retrieval support**: the evidence behind one claim, ideally a quote that code can check against the cited passage (chapter 20).
 - **Reasoning model**: a model trained to think through a problem in a hidden scratchpad before answering; thinking tokens are billed (chapter 13).
+- **Redaction**: replacing identifiers with placeholders before data leaves your application, keeping the mapping locally (chapter 31).
+- **Repair loop**: sending a validator's errors back to the model for a bounded number of retries, then refusing (chapter 27).
 - **Reranking**: reordering retrieved candidates with a second model for better relevance.
 - **RLHF**: training on human preference rankings to make answers more helpful.
 - **Seed**: the starting noise for image generation; the same seed and prompt give the same image, so results are reproducible (chapter 15).
-- **Structured output**: model output constrained to a JSON schema so code can parse it reliably (chapter 10).
+- **Structured output**: model output constrained to a JSON schema so code can parse it reliably; the schema stops malformed output, not wrong data (chapters 2 and 27).
+- **Supervisor**: the agent in a multi-agent run that plans, delegates to workers and merges their results (chapter 29).
 - **System prompt**: standing instructions that apply to every turn of a conversation.
 - **Temperature**: sampling setting that controls output randomness.
 - **Token**: the small chunk of text a model reads and writes; billing and limits are counted in tokens.
+- **Tool poisoning**: instructions hidden in a tool description that steer the model, including descriptions that change after approval or target another server's tools (chapter 17).
 - **Top-p (nucleus sampling)**: sampling limited to the smallest token set covering probability p.
 - **Vector database**: a store that indexes embeddings for fast similarity search (FAISS, pgvector, Chroma, Pinecone).
+- **Zero Data Retention (ZDR)**: a provider option that keeps request content out of abuse-monitoring logs, usually requiring approval and changing some endpoint behaviour (chapter 31).
 - **Zero-shot**: asking for a task with no examples.
 
 ## Further resources
