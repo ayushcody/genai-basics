@@ -40,11 +40,16 @@ You only need basic programming knowledge (any language). The code examples use 
 24. [Agent memory that survives the session](docs/24-agent-memory.md)
 25. [Testing agents: trajectories, graders, pass^k](docs/25-testing-agents.md)
 26. [Agents that survive a crash](docs/26-durable-agents.md)
+27. [Structured outputs: schemas, strict mode and the repair loop](docs/27-structured-outputs.md)
+28. [Model routing and fallbacks: the cheap path and the safe path](docs/28-model-routing-and-fallbacks.md)
+29. [Multi-agent systems: supervisors, handoffs and when not to](docs/29-multi-agent-systems.md)
+30. [Human in the loop: approvals, interrupts and review queues](docs/30-human-in-the-loop.md)
+31. [Data privacy in LLM apps: what leaves, what stays, what you delete](docs/31-data-privacy.md)
 
 Runnable examples live in [examples/](examples/).
 
 ## Suggested path
 
-Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 to 26 stand alone; read them any time after chapter 1, though chapter 17 assumes chapter 4's function calling, chapter 18 builds on chapter 1's tokens, chapter 19 assumes chapters 4 and 10, chapter 20 builds on chapters 3 and 9, chapter 21 needs chapters 4 and 12, chapter 22 needs chapters 4 and 10, chapter 23 needs chapters 10 and 19, chapter 24 builds on chapters 12 and 19, chapter 25 builds on chapter 5, and chapter 26 builds on chapters 10 and 22. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
+Read the chapters in order the first time. Each one builds on the previous: prompting makes more sense once you know how generation works, RAG is a prompting technique at its core, agents combine tools with prompting, evaluation wraps around all of it, and fine-tuning builds on everything before it. Chapter 14 pulls everything together into one small project. Chapters 15 to 31 stand alone; read them any time after chapter 1, though chapter 17 assumes chapter 4's function calling, chapter 18 builds on chapter 1's tokens, chapter 19 assumes chapters 4 and 10, chapter 20 builds on chapters 3 and 9, chapter 21 needs chapters 4 and 12, chapter 22 needs chapters 4 and 10, chapter 23 needs chapters 10 and 19, chapter 24 builds on chapters 12 and 19, chapter 25 builds on chapter 5, and chapter 26 builds on chapters 10 and 22, chapter 27 builds on chapters 2 and 13, chapter 28 builds on chapters 8 and 23, chapter 29 builds on chapters 4 and 22, chapter 30 builds on chapters 12 and 26, and chapter 31 builds on chapters 19 and 24. Chapter 8 is a dated snapshot of the current model landscape; read it any time after chapter 1 and check its sources for updates.
 
 After reading, run the examples in [examples/](examples/) and modify them. Changing a working example teaches faster than reading another chapter.
