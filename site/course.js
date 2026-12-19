@@ -10,7 +10,8 @@ window.COURSE = {
     "Evaluate and guard GenAI apps before they reach users",
     "Pick models, control cost and latency, and handle failures",
     "Understand how voice agents are put together",
-    "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery"
+    "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery",
+    "Ship it responsibly: schema-checked output, routing and fallbacks, bounded multi-agent work, approvals, and a data policy you can explain"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -47,7 +48,12 @@ window.COURSE = {
       { id:"ch23", n:23, title:"Prompt caching and batching", doc:"23-prompt-caching-and-batching.md", about:"Why prompt layout decides the cache hit rate, the write premium against the read discount, the break-even hit rate, and when to move work to a batch API." },
       { id:"ch24", n:24, title:"Agent memory that survives the session", doc:"24-agent-memory.md", about:"What to store and what never to, extraction with a key, merge and supersede so a contradiction keeps its history, TTL expiry, recall inside a token budget, and why a memory that reads like an instruction is data." },
       { id:"ch25", n:25, title:"Testing agents", doc:"25-testing-agents.md", about:"Outcome, trajectory and consistency: tool precision and recall against a gold run, plan scored apart from execution, pass^k for reliability, and a judge calibrated against human labels instead of trusted." },
-      { id:"ch26", n:26, title:"Agents that survive a crash", doc:"26-durable-agents.md", about:"The journal as the state, write-ahead steps, resume and replay, idempotency keys for tools that move money, long waits as durable timers, a spend ceiling, and a corrupted journal that fails loudly." }
+      { id:"ch26", n:26, title:"Agents that survive a crash", doc:"26-durable-agents.md", about:"The journal as the state, write-ahead steps, resume and replay, idempotency keys for tools that move money, long waits as durable timers, a spend ceiling, and a corrupted journal that fails loudly." },
+      { id:"ch27", n:27, title:"Structured outputs", doc:"27-structured-outputs.md", about:"What a schema on the request can promise, how to write one your checker can use, the three layers of checking, and a repair loop that feeds the validator's errors back before refusing." },
+      { id:"ch28", n:28, title:"Model routing and fallbacks", doc:"28-model-routing-and-fallbacks.md", about:"Capability first, price second: the cascade, what a confidence score is worth, escalation against fallback, and cost per successful task measured instead of assumed." },
+      { id:"ch29", n:29, title:"Multi-agent systems", doc:"29-multi-agent-systems.md", about:"Supervisors, handoffs and pipelines, the 15x token bill, why the lead merges claims with sources instead of summaries, bounding fan-out, and when one loop is better." },
+      { id:"ch30", n:30, title:"Human in the loop", doc:"30-human-in-the-loop.md", about:"What an approver has to see, the four properties of an approval that holds, risk tiers, batching to protect attention, and measuring whether the gate works." },
+      { id:"ch31", n:31, title:"Data privacy in LLM apps", doc:"31-data-privacy.md", about:"What leaves your app, what your provider keeps and on which tier, redaction with placeholders, logs that hold shape not content, and a deletion path that reaches everywhere." }
     ]}
   ]
 };
