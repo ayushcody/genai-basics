@@ -31,7 +31,8 @@ function learn(id){
   <div class="pane" id="pane"></div></div></div>
   <aside class="side"><h3>Course content</h3><div class="sbar"><i id="bar"></i></div>
   ${C.sections.map((s,si)=>`<div class="sside">Section ${si+1}: ${esc(s.title)}</div>${s.lessons.map(x=>`<a class="item ${x.id===l.id?'on':''} ${p[x.id]&&p[x.id].done?'done':''}" href="#/learn/${x.id}"><span class="chk"></span><span><div class="tt">${x.n}. ${esc(x.title)}</div><div class="dd">${x.dur?'▶ '+fmt(x.dur):'read'}</div></span></a>`).join('')}`).join('')}</aside></div>`;
-  const panes={o:`<p>${esc(l.about)}</p><p style="color:var(--mut)">Tip: pause and replay scenes, and use the speed control (gear icon) if you want to go faster.</p>`,
+  const tip=l.src?`<p style="color:var(--mut)">Tip: pause and replay scenes, and use the speed control (gear icon) if you want to go faster.</p>`:'';
+  const panes={o:`<p>${esc(l.about)}</p>${tip}`,
    n:`<p>Read the full written chapter for this lesson, with examples and "check yourself" questions.</p><p><a class="btn" href="${C.repo}/blob/main/docs/${l.doc}" target="_blank" rel="noopener">Open chapter ${l.n} on GitHub</a></p>`,
    a:`<p>${esc(C.subtitle)}</p><p>Created by ${esc(C.author)}. Source: <a href="${C.repo}" target="_blank" rel="noopener">${C.repo.replace('https://','')}</a></p>`};
   const pane=document.getElementById('pane');pane.innerHTML=panes.o;
