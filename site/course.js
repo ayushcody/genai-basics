@@ -11,7 +11,8 @@ window.COURSE = {
     "Pick models, control cost and latency, and handle failures",
     "Understand how voice agents are put together",
     "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery",
-    "Ship it responsibly: schema-checked output, routing and fallbacks, bounded multi-agent work, approvals, and a data policy you can explain"
+    "Ship it responsibly: schema-checked output, routing and fallbacks, bounded multi-agent work, approvals, and a data policy you can explain",
+    "Measure what you ship: retrieval metrics and grounded answers, documents turned into checked data, live evaluation with honest rates, and a red-team suite that grows"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -54,6 +55,12 @@ window.COURSE = {
       { id:"ch29", n:29, title:"Multi-agent systems", doc:"29-multi-agent-systems.md", about:"Supervisors, handoffs and pipelines, the 15x token bill, why the lead merges claims with sources instead of summaries, bounding fan-out, and when one loop is better." },
       { id:"ch30", n:30, title:"Human in the loop", doc:"30-human-in-the-loop.md", about:"What an approver has to see, the four properties of an approval that holds, risk tiers, batching to protect attention, and measuring whether the gate works." },
       { id:"ch31", n:31, title:"Data privacy in LLM apps", doc:"31-data-privacy.md", about:"What leaves your app, what your provider keeps and on which tier, redaction with placeholders, logs that hold shape not content, and a deletion path that reaches everywhere." }
+    ]},
+    { title: "Evaluation and hardening", lessons: [
+      { id:"ch32", n:32, title:"Evaluating retrieval", doc:"32-rag-evaluation.md", about:"A golden set written from the corpus, recall@k, precision@k, MRR and nDCG, citation checks that need no model, and a gate that fails on retrieval first." },
+      { id:"ch33", n:33, title:"Documents into data", doc:"33-documents-into-data.md", about:"Reading order for two-column pages, anchored extraction, amounts in minor units, the checks a document implies about itself, and a review queue with page provenance." },
+      { id:"ch34", n:34, title:"Online evaluation", doc:"34-online-evaluation.md", about:"Sampled judges calibrated against human labels, Wilson bounds so a quiet week does not page anyone, canaries and shadow traffic, and drift you can read." },
+      { id:"ch35", n:35, title:"Red-teaming your own app", doc:"35-red-teaming.md", about:"The attacks that work, from encoded payloads to tool poisoning, the two numbers that keep a filter honest, and the guards that are code rather than prompt." }
     ]}
   ]
 };
