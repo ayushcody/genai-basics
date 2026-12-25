@@ -12,7 +12,8 @@ window.COURSE = {
     "Understand how voice agents are put together",
     "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery",
     "Ship it responsibly: schema-checked output, routing and fallbacks, bounded multi-agent work, approvals, and a data policy you can explain",
-    "Measure what you ship: retrieval metrics and grounded answers, documents turned into checked data, live evaluation with honest rates, and a red-team suite that grows"
+    "Measure what you ship: retrieval metrics and grounded answers, documents turned into checked data, live evaluation with honest rates, and a red-team suite that grows",
+    "Build the parts around the model: tools a model can actually use, generated code that runs without being trusted, agent credentials scoped to one user and one action, and an eval set that grows past what you can hand-write"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -61,6 +62,12 @@ window.COURSE = {
       { id:"ch33", n:33, title:"Documents into data", doc:"33-documents-into-data.md", about:"Reading order for two-column pages, anchored extraction, amounts in minor units, the checks a document implies about itself, and a review queue with page provenance." },
       { id:"ch34", n:34, title:"Online evaluation", doc:"34-online-evaluation.md", about:"Sampled judges calibrated against human labels, Wilson bounds so a quiet week does not page anyone, canaries and shadow traffic, and drift you can read." },
       { id:"ch35", n:35, title:"Red-teaming your own app", doc:"35-red-teaming.md", about:"The attacks that work, from encoded payloads to tool poisoning, the two numbers that keep a filter honest, and the guards that are code rather than prompt." }
+    ]},
+    { title: "Building it safely", lessons: [
+      { id:"ch36", n:36, title:"Designing tools an agent can use", doc:"36-designing-tools.md", about:"What the model actually reads: the name, the description, the parameter schema and the error text. The five failures that cost tool calls, a description pattern that works, error text as an instruction, and tool selection measured instead of felt." },
+      { id:"ch37", n:37, title:"Running code an agent wrote", doc:"37-sandboxing-agent-code.md", about:"Generated code is untrusted input. A policy check before the run, caps during it (wall clock, output, files, environment), the artefact verified instead of the claim, and the honest limits of a subprocess sandbox." },
+      { id:"ch38", n:38, title:"Who the agent acts as", doc:"38-agent-identity-and-credentials.md", about:"Whose authority a tool call carries: shared service tokens and what they leak, the broker that issues scoped short-lived audience-bound tokens, refusing escalation instead of clamping it, and the confused deputy." },
+      { id:"ch39", n:39, title:"Synthetic test data", doc:"39-synthetic-test-data.md", about:"Growing an eval set past the questions you thought of: templates and logs as sources, a filter funnel for answerability, leaked answers, near-duplicates and intent balance, a review sample on a fixed stride, and three traps." }
     ]}
   ]
 };
