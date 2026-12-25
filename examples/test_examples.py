@@ -978,6 +978,34 @@ def test_redteam_suite_two_numbers():
     assert approved["status"] == "answered"
 
 
+def test_tool_design_lint_and_selection():
+    import tool_design as td
+
+    vague = td.lint_catalog(td.VAGUE_CATALOG)
+    careful = td.lint_catalog(td.GOOD_CATALOG)
+    assert sum(len(f) for f in vague.values()) >= 30
+    assert all(len(f) >= 6 for f in vague.values()), vague
+    assert sum(len(f) for f in careful.values()) == 0, careful
+
+    assert td.select("where is my order 4471", td.GOOD_CATALOG)[0] == "find_order"
+    assert td.select("resend the invoice for order 8890", td.GOOD_CATALOG)[0] == "send_invoice"
+    assert td.select("zzz qqq nothing relevant", td.GOOD_CATALOG)[0] is None
+
+    bad, fine = td.evaluate(td.VAGUE_CATALOG), td.evaluate(td.GOOD_CATALOG)
+    assert bad["accuracy"] < fine["accuracy"]
+    assert fine["accuracy"] >= 0.7
+    assert bad["abstained"] + bad["wrong"] == len(td.REQUESTS)
+
+    flag_tool = {"name": "do_thing", "description": "Use when needed. Do not use otherwise.",
+                 "params": {"force": {"type": "boolean", "description": "Whether to force it"}},
+                 "returns": "ok", "errors": ["failed"]}
+    codes = [code for code, _ in td.lint_tool(flag_tool)]
+    assert "BOOLEAN_TRAP" in codes and "VAGUE_NAME" in codes, codes
+
+
+
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -1015,4 +1043,5 @@ if __name__ == "__main__":
     test_doc_pipeline_order_checks_and_review()
     test_online_eval_calibration_rates_and_drift()
     test_redteam_suite_two_numbers()
+    test_tool_design_lint_and_selection()
     print("ALL TESTS PASSED")
