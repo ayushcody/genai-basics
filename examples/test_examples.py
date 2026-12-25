@@ -1031,6 +1031,54 @@ def test_sandbox_policy_scan_and_caps():
     assert len(flood["output"].encode("utf-8")) < 200
 
 
+def test_credential_broker_scopes():
+    import credential_broker as cb
+
+    clock = [1000.0]
+    broker = cb.Broker(clock=lambda: clock[0])
+    token = broker.issue("priya", "refund_order", ["write"], ttl=120)
+    assert broker.use(token, "refund_order", "write")["user"] == "priya"
+    for args, reason in [((token, "refund_order", "write"), "already_used"),
+                         ((token, "send_invoice", "write"), "wrong_audience"),
+                         (("nope", "find_order", "read"), "unknown_token")]:
+        try:
+            broker.use(*args)
+            raise AssertionError("expected denial")
+        except cb.Denied as exc:
+            assert exc.reason == reason, exc.reason
+
+    try:
+        broker.issue("arjun", "send_invoice", ["write", "admin"])
+        raise AssertionError("expected scope escalation to fail")
+    except cb.Denied as exc:
+        assert exc.reason == "scope_escalation"
+    try:
+        broker.issue("arjun", "refund_order", ["write"])
+        raise AssertionError("expected no_grant")
+    except cb.Denied as exc:
+        assert exc.reason == "no_grant"
+
+    short = broker.issue("meera", "check_stock", ["read"], ttl=60)
+    clock[0] += 61
+    try:
+        broker.use(short, "check_stock", "read")
+        raise AssertionError("expected expiry")
+    except cb.Denied as exc:
+        assert exc.reason == "expired"
+
+    live = broker.issue("meera", "check_stock", ["read"], ttl=60)
+    broker.revoke(live)
+    try:
+        broker.use(live, "check_stock", "read")
+        raise AssertionError("expected revocation")
+    except cb.Denied as exc:
+        assert exc.reason == "revoked"
+
+    assert all(token not in line for line in broker.audit)
+    assert any(line.startswith("use_denied") for line in broker.audit)
+    radius = cb.blast_radius(cb.GRANTS, {"a": ["read"], "b": ["write"]})
+    assert radius["service_token"] == 2 and radius["scoped_token"] == 1
+
 
 
 if __name__ == "__main__":
@@ -1072,4 +1120,5 @@ if __name__ == "__main__":
     test_redteam_suite_two_numbers()
     test_tool_design_lint_and_selection()
     test_sandbox_policy_scan_and_caps()
+    test_credential_broker_scopes()
     print("ALL TESTS PASSED")
