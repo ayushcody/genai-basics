@@ -1080,6 +1080,30 @@ def test_credential_broker_scopes():
     assert radius["service_token"] == 2 and radius["scoped_token"] == 1
 
 
+def test_synthetic_cases_funnel():
+    import synthetic_cases as sc
+
+    first, second = sc.generate(), sc.generate()
+    assert first == second and len(first) == 40
+
+    result = sc.filter_cases(first)
+    counts = [count for _, count in result["funnel"]]
+    assert counts == sorted(counts, reverse=True), counts
+    assert counts[0] == 40
+    assert 0 < len(result["kept"]) < 40
+    assert sum(result["dropped"].values()) == 40 - len(result["kept"])
+
+    vocab = sc.corpus_vocabulary()
+    assert sc.answerable("what is the weather on mars", vocab)[0] is False
+    assert sc.answerable("is the blue kettle in stock", vocab)[0] is True
+    assert sc.leaks_answer("can i return after 15 days", "within 15 days") is True
+    assert sc.leaks_answer("can i return it", "within 15 days") is False
+    assert sc.similarity("same words here", "same words here") == 1.0
+
+    assert sc.coverage(result["kept"])["docs"] >= sc.coverage(sc.HAND_WRITTEN)["docs"]
+    sample = sc.review_sample(result["kept"], every=3)
+    assert len(sample) == len(range(0, len(result["kept"]), 3))
+
 
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
@@ -1121,4 +1145,5 @@ if __name__ == "__main__":
     test_tool_design_lint_and_selection()
     test_sandbox_policy_scan_and_caps()
     test_credential_broker_scopes()
+    test_synthetic_cases_funnel()
     print("ALL TESTS PASSED")
