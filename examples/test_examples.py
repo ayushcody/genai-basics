@@ -1003,6 +1003,33 @@ def test_tool_design_lint_and_selection():
     assert "BOOLEAN_TRAP" in codes and "VAGUE_NAME" in codes, codes
 
 
+def test_sandbox_policy_scan_and_caps():
+    import sandbox_policy as sb
+
+    benign = dict(sb.SNIPPETS)["benign"]
+    assert sb.scan(benign)[0] == "allow"
+    assert sb.scan("x = 1 + 2")[0] == "allow"
+    assert sb.scan("import socket")[0] == "deny"
+    assert sb.scan("import subprocess")[0] == "deny"
+    assert sb.scan("print(open('/etc/passwd').read())")[0] == "deny"
+    assert sb.scan("print(open('../../secrets.txt').read())")[0] == "deny"
+    assert sb.scan("x = (1).__class__")[0] == "deny"
+    assert sb.scan("eval('1+1')")[0] == "deny"
+    assert sb.scan("def broken(:")[0] == "deny"
+
+    result = sb.run_with_caps(benign, {"wall_seconds": 5.0})
+    assert result["status"] == "ok", result
+    ok, why = sb.verify(result, "summary.txt", "total,990")
+    assert ok, why
+    assert sb.verify(result, "report.txt", "total")[0] is False
+
+    hang = sb.run_with_caps(dict(sb.SNIPPETS)["hang"], {"wall_seconds": 0.4})
+    assert hang["status"] == "timeout", hang
+
+    flood = sb.run_with_caps(dict(sb.SNIPPETS)["flood"], {"wall_seconds": 5.0, "max_output_bytes": 100})
+    assert flood["output_capped"] is True
+    assert len(flood["output"].encode("utf-8")) < 200
+
 
 
 
@@ -1044,4 +1071,5 @@ if __name__ == "__main__":
     test_online_eval_calibration_rates_and_drift()
     test_redteam_suite_two_numbers()
     test_tool_design_lint_and_selection()
+    test_sandbox_policy_scan_and_caps()
     print("ALL TESTS PASSED")
