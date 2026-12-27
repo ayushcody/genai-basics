@@ -1,6 +1,6 @@
 # Chapter 7 video: Glossary and resources
 
-Source for docs/07-glossary-and-resources.md. Drive copy: https://drive.google.com/file/d/16KE_JuImNGczf-kn6dlN2q7SL5MIO5s3/view
+Source for docs/01-foundations/07-glossary-and-resources.md. Drive copy: https://drive.google.com/file/d/16KE_JuImNGczf-kn6dlN2q7SL5MIO5s3/view
 
 ## How this video was made
 

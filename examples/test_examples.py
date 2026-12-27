@@ -12,7 +12,14 @@ from unittest.mock import MagicMock, patch
 
 os.environ.setdefault("OPENAI_API_KEY", "test-dummy-key")
 os.environ.setdefault("OPENAI_MODEL", "test-model")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_EXAMPLES = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _EXAMPLES)
+# The examples live in one folder per part of the course, so add each part to the path
+# and the scripts can still be imported by name.
+for _entry in sorted(os.listdir(_EXAMPLES)):
+    _path = os.path.join(_EXAMPLES, _entry)
+    if os.path.isdir(_path):
+        sys.path.insert(0, _path)
 
 import numpy as np
 
@@ -81,7 +88,7 @@ def test_answer_builds_grounded_prompt():
 
 def test_basic_chat_runs_without_temperature():
     with patch("openai.OpenAI", return_value=fake_client):
-        runpy.run_path(os.path.join(os.path.dirname(__file__), "basic_chat.py"))
+        runpy.run_path(os.path.join(os.path.dirname(__file__), "01-foundations", "basic_chat.py"))
     assert "temperature" not in fake_client.chat.completions.create.call_args.kwargs
 
 

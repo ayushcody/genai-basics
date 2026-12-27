@@ -1,6 +1,6 @@
 # Chapter 8 video: The model landscape
 
-Source for docs/08-model-landscape.md. Drive copy: https://drive.google.com/file/d/13B5HNQvuob9-UrfVUR60flICqpGm8rNv/view
+Source for docs/02-going-further/08-model-landscape.md. Drive copy: https://drive.google.com/file/d/13B5HNQvuob9-UrfVUR60flICqpGm8rNv/view
 
 ## How this video was made
 
