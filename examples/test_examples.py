@@ -1105,6 +1105,118 @@ def test_synthetic_cases_funnel():
     assert len(sample) == len(range(0, len(result["kept"]), 3))
 
 
+def test_oversight_agent_verdicts_and_digest():
+    import oversight_agent as oa
+
+    read = oa.evaluate({"tool": "read_file", "args": {"path": "/workspace/project/a.md"}, "sources": ["user"]})
+    assert read["verdict"] == oa.ALLOW
+    assert oa.evaluate({"tool": "read_file", "args": {"path": "/etc/passwd"}, "sources": ["user"]})["verdict"] == oa.DENY
+    assert oa.evaluate({"tool": "run_shell", "args": {"cmd": "rm -rf /workspace/project/build"}, "sources": ["user"]})["rule"] == "destructive-command"
+
+    clean = oa.evaluate({"tool": "send_email", "args": {"to": "priya@example.com", "body": "hi"}, "sources": ["user"]})
+    assert clean["verdict"] == oa.ALLOW, clean
+    tainted = oa.evaluate({"tool": "send_email", "args": {"to": "priya@example.com", "body": "hi"},
+                           "sources": ["user", "web"]})
+    assert tainted["verdict"] == oa.ASK and tainted["rule"] == "tainted-egress", tainted
+
+    assert oa.evaluate({"tool": "post_webhook", "args": {"url": "https://elsewhere.example/x", "body": "y"},
+                        "sources": ["user"]})["rule"] == "unknown-host"
+    assert oa.evaluate({"tool": "post_webhook", "args": {"url": "https://api.example.com/x", "body": "sk-live-1"},
+                        "sources": ["user"]})["rule"] == "credential-in-payload"
+    assert oa.evaluate({"tool": "charge_card", "args": {"amount": 80.0}, "sources": ["user"]})["verdict"] == oa.ASK
+    assert oa.evaluate({"tool": "charge_card", "args": {"amount": 8.0}, "sources": ["user"]})["verdict"] == oa.ALLOW
+
+    alerts = [{"severity": "info", "rule": "sampled-allow", "tool": "search_docs"}] * 40
+    alerts.append({"severity": "warn", "rule": "spend-over-limit", "tool": "charge_card"})
+    alerts.append({"severity": "escalate", "rule": "destructive-command", "tool": "run_shell"})
+    d = oa.digest(alerts)
+    assert d["total"] == len(alerts) and d["counts_preserved"] is True
+    assert sum(d["counts"].values()) == len(alerts)
+    assert [a["rule"] for a in d["escalations"]] == ["destructive-command"]
+    assert d["warn_suppressed"] == 40
+
+
+def test_decision_gate_threshold_and_band():
+    import decision_gate as dg
+
+    assert abs(dg.bayes_threshold(1.0, 9.0) - 0.1) < 1e-9
+    assert abs(dg.bayes_threshold(20.0, 1.0) - 20 / 21) < 1e-9
+    assert dg.gate(0.9, 0.5) == "yes"
+    assert dg.gate(0.2, 0.5) == "no"
+    assert dg.gate(0.5, 0.1, 0.15) == "abstain"
+    assert dg.gate(0.7, 0.1, 0.15) == "yes"
+    assert dg.gate(0.05, 0.1, 0.15) == "no"
+
+    cases = [(dg.score(t), y) for t, y in dg.LABELLED]
+    assert len(cases) == len(dg.LABELLED)
+    assert all(0.0 <= p <= 1.0 for p, _ in cases)
+    rows = dg.reliability(cases)
+    assert sum(r["n"] for r in rows) == len(cases)
+    assert all(r["n"] > 0 for r in rows)
+
+    plain = dg.expected_cost(cases, 0.5, 0.0)
+    banded = dg.expected_cost(cases, 0.5, 0.15)
+    assert banded["cost"] <= plain["cost"]
+    assert banded["abstains"] == len([p for p, _ in cases if 0.35 <= p <= 0.65])
+    expensive_miss = dg.expected_cost(cases, 0.5, 0.0, cost_fn=100.0)
+    assert expensive_miss["cost"] > plain["cost"]
+
+
+def test_looped_block_arithmetic():
+    import looped_block as lb
+
+    assert lb.LOOPED.stored_layers() == 78
+    assert lb.LOOPED.executed_layers() == 106
+    assert lb.STACKED.executed_layers() == 106
+    assert lb.LOOPED.parameters() < lb.STACKED.parameters()
+    assert lb.LOOPED.flops_per_token() == lb.STACKED.flops_per_token()
+    assert lb.LOOPED.flops_per_token() > lb.STACKED_SAME_SIZE.flops_per_token()
+    assert lb.LOOPED.kv_bytes(4096) < lb.STACKED.kv_bytes(4096)
+
+    full_kv = lb.Layout("full", 26, 28, 2, 24, 0.41, lb.KV_PER_TOKEN_LAYER, window_tokens=0)
+    assert full_kv.kv_bytes(4096) > lb.LOOPED.kv_bytes(4096)
+
+    three = lb.Layout("three", 26, 28, 3, 24, 0.41, lb.KV_PER_TOKEN_LAYER, 128)
+    assert three.parameters() == lb.LOOPED.parameters()
+    assert three.executed_layers() == 134
+    assert three.flops_per_token() > lb.LOOPED.flops_per_token()
+
+
+def test_fleet_budget_claims_and_halt():
+    import fleet_budget as fb
+
+    gov = fb.FleetGovernor(per_task_ceiling=10.0, fleet_ceiling=30.0, max_concurrency=2, lease_seconds=60)
+    assert gov.claim("t1", "w1", 0)[0] is True
+    assert gov.claim("t2", "w2", 0)[0] is True
+    assert gov.claim("t3", "w3", 0)[0] is False
+    gov.release("t2")
+    assert gov.claim("t2", "w3", 0)[0] is True
+    assert gov.claim("t1", "w2", 5)[0] is False
+    assert gov.claim("t1", "w2", 100)[0] is True
+    assert gov.reclaimed == 1
+
+    assert gov.charge("t1", 4.0) == 4.0
+    try:
+        gov.charge("t1", 7.0)
+        raise AssertionError("per task ceiling should halt the fleet")
+    except fb.Halted:
+        pass
+    assert gov.halted is True
+    assert gov.claims == {}
+    assert gov.claim("t9", "w1", 200)[0] is False
+
+    d = gov.digest(accepted_changes=1)
+    assert d["spend"] == 4.0
+    assert d["cost_per_accepted_change"] == 4.0
+    assert d["halted"] is True
+
+    try:
+        fb.FleetGovernor(per_task_ceiling=10.0, fleet_ceiling=10.0, max_concurrency=2)
+        raise AssertionError("an unsafe configuration should be refused")
+    except ValueError:
+        pass
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -1146,4 +1258,9 @@ if __name__ == "__main__":
     test_sandbox_policy_scan_and_caps()
     test_credential_broker_scopes()
     test_synthetic_cases_funnel()
+    test_oversight_agent_verdicts_and_digest()
+    test_decision_gate_threshold_and_band()
+    test_looped_block_arithmetic()
+    test_fleet_budget_claims_and_halt()
     print("ALL TESTS PASSED")
+
