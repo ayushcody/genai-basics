@@ -13,7 +13,8 @@ window.COURSE = {
     "Keep a long agent run working: context budgets, checkable citations, memory, testing and crash recovery",
     "Ship it responsibly: schema-checked output, routing and fallbacks, bounded multi-agent work, approvals, and a data policy you can explain",
     "Measure what you ship: retrieval metrics and grounded answers, documents turned into checked data, live evaluation with honest rates, and a red-team suite that grows",
-    "Build the parts around the model: tools a model can actually use, generated code that runs without being trusted, agent credentials scoped to one user and one action, and an eval set that grows past what you can hand-write"
+    "Build the parts around the model: tools a model can actually use, generated code that runs without being trusted, agent credentials scoped to one user and one action, and an eval set that grows past what you can hand-write",
+    "Work with what shipped in December 2026: oversight that verdicts each action before it runs, decision models that return a probability instead of a paragraph, looped models that buy depth with compute, and fleets that keep working after you close the laptop"
   ],
   sections: [
     { title: "Foundations", lessons: [
@@ -68,6 +69,13 @@ window.COURSE = {
       { id:"ch37", n:37, title:"Running code an agent wrote", doc:"37-sandboxing-agent-code.md", about:"Generated code is untrusted input. A policy check before the run, caps during it (wall clock, output, files, environment), the artefact verified instead of the claim, and the honest limits of a subprocess sandbox." },
       { id:"ch38", n:38, title:"Who the agent acts as", doc:"38-agent-identity-and-credentials.md", about:"Whose authority a tool call carries: shared service tokens and what they leak, the broker that issues scoped short-lived audience-bound tokens, refusing escalation instead of clamping it, and the confused deputy." },
       { id:"ch39", n:39, title:"Synthetic test data", doc:"39-synthetic-test-data.md", about:"Growing an eval set past the questions you thought of: templates and logs as sources, a filter funnel for answerability, leaked answers, near-duplicates and intent balance, a review sample on a fixed stride, and three traps." }
+    ]},
+    { title: "December 2026 frontier", lessons: [
+      { id:"ch40", n:40, title:"Oversight at the moment of action", doc:"40-oversight-at-the-action.md", about:"Allow, ask or deny, decided before the action runs: rules first and a model only on the residue, why a single AI monitor can be fooled by the page it is judging, the alert funnel that eats escalations, and the five numbers that tell you whether oversight works." },
+      { id:"ch41", n:41, title:"Decision models", doc:"41-decision-models.md", about:"A model that returns a calibrated probability and zero output tokens: yes/no, single select and rubric questions, a threshold set from what each mistake costs, an abstain band for the scores that mean nothing, and the reliability table that proves the number." },
+      { id:"ch42", n:42, title:"Looped models", doc:"42-looped-models.md", about:"GLM-5.4 stores 78 layers and executes 106: how a block runs twice, why the second pass reuses the first pass's attention selection and keeps only a 128 token window, and what that does to parameters, compute and KV." },
+      { id:"ch43", n:43, title:"Agents that keep working", doc:"43-always-on-agents.md", about:"Remote agents that run while your laptop sleeps: fleets, quotas and the bill, the runaway loop, the double claim, the review bottleneck, and the four controls that keep a fleet honest." }
     ]}
   ]
 };
+
