@@ -2,7 +2,7 @@
 
 Small, runnable scripts that demonstrate the concepts from the guide. No frameworks, so every step is visible.
 
-The scripts sit in the same five folders as the chapters in [`../docs`](../docs/README.md), so the code for a chapter is next to the chapter it belongs to.
+The scripts sit in five folders, one per part of the guide, matching the five documents in [`../docs`](../docs/README.md). The chapter number in the tables below is the chapter in that document.
 
 ## Setup
 
