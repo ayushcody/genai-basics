@@ -1,0 +1,917 @@
+<!-- generated from docs/02-going-further.md by site/build_lessons.py; do not edit -->
+<h1 id="part-2--going-further">Part 2 · Going further</h1>
+<p>Once the basics are in place, these eleven chapters cover what you meet as soon as you build something real: which model to pick and how to survive a model retirement, embeddings and search, cost and latency, voice, guardrails that run before a tool does, reasoning and multimodal input, image and video generation, coding with an assistant, MCP, and running a model on your own machine. Chapter 14 is a capstone that pulls the earlier chapters into one small project; the rest stand alone once you have read chapter 1.</p>
+<p><strong>11 chapters, 9 of them with a video (13 min of video) · code in <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/" target="_blank" rel="noopener"><code>examples/02-going-further/</code></a></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chapter</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td><a href="#ch08">The model landscape: picking models and keeping up</a></td>
+<td><a href="#" data-video="ch08">2:20</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#ch09">Embeddings and search: how machines compare meaning</a></td>
+<td><a href="#" data-video="ch09">1:21</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#ch10">Production habits: cost, latency and failure</a></td>
+<td><a href="#" data-video="ch10">1:14</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#ch11">Voice AI: speech in, speech out</a></td>
+<td><a href="#" data-video="ch11">1:27</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#ch12">Guarding agent actions: policy checks before tools run</a></td>
+<td><a href="#" data-video="ch12">1:21</a></td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="#ch13">Reasoning models and multimodal inputs</a></td>
+<td><a href="#" data-video="ch13">1:11</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="#ch14">Capstone: design, build and ship a small GenAI app</a></td>
+<td><a href="#" data-video="ch14">1:12</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="#ch15">Image and video generation</a></td>
+<td><a href="#" data-video="ch15">1:30</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="#ch16">Coding with AI</a></td>
+<td><a href="#" data-video="ch16">1:33</a></td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="#ch17">MCP: one protocol for tools and context</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="#ch18">Running models yourself: open weights, quantization and fit</a></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="ch08"></a></p>
+<h2 id="8-the-model-landscape-picking-models-and-keeping-up">8. The model landscape: picking models and keeping up</h2>
+<p><em>Pick a model tier per workflow, plan for retirements, MCP as one plug for tools, and how to keep up. A December 2026 snapshot.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch08">chapter 8, 2:20</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch08">on the course site</a></p>
+</blockquote>
+<p>Chapters 1 to 7 teach skills that stay useful for years. This chapter is different: it is a snapshot of the fast-moving part, written in December 2026 and re-checked against the three pricing pages and both deprecation pages on 19 December 2026. Read it for the patterns, not just the names, because the names will be old news within months.</p>
+<h3 id="models-change-faster-than-your-code">Models change faster than your code</h3>
+<p>In ten days of November 2026, every major lab shipped a new flagship:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Lab</th>
+<th>Released</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Fable 5.2</td>
+<td>Anthropic</td>
+<td>Nov 9, 2026</td>
+<td>One million token context window; $8 / $40 per million input / output tokens. A restricted sibling, Mythos 5.2, shipped alongside it.</td>
+</tr>
+<tr>
+<td>Gemini 4 Carbon</td>
+<td>Google</td>
+<td>Nov 10, 2026</td>
+<td>Flagship. Google also shipped the low-cost Hydrogen (Nov 12) and Gemini 4 Neon (Nov 18, $3 / $15).</td>
+</tr>
+<tr>
+<td>GPT-6.2 Astra</td>
+<td>OpenAI</td>
+<td>Nov 17, 2026</td>
+<td>Flagship at $8 / $40. Its budget sibling GPT-6.2 Sol costs $2 / $10. The current flagship is gpt-6.3-astra at the same rates, listed below.</td>
+</tr>
+</tbody>
+</table>
+<p>Notice what happened to prices: the flagships converged at about $8 per million input tokens and $40 per million output, within a few benchmark points of each other. "Which model is smartest" stopped being the useful question.</p>
+<h3 id="where-the-lineup-stands-today">Where the lineup stands today</h3>
+<p>Checked on the three pricing pages on 19 December 2026, in US dollars per million input and output tokens:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>OpenAI</th>
+<th>Anthropic</th>
+<th>Google</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontier</td>
+<td>gpt-6.3-astra, $8 / $40</td>
+<td>Claude Fable 5.2, $8 / $40</td>
+<td>Gemini 4 Carbon, $4 / $20</td>
+</tr>
+<tr>
+<td>Mid</td>
+<td>gpt-6.2-sol, $2 / $10</td>
+<td>Claude Sonnet 5.5, $2 / $10</td>
+<td>Gemini 4 Neon, $3 / $15</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>gpt-6-luna, $0.10 / $0.50</td>
+<td>Claude Haiku 5.5, $0.10 / $0.50</td>
+<td>Gemini 4 Hydrogen, $1.50 / $7.50</td>
+</tr>
+</tbody>
+</table>
+<p>Two things to notice. The frontier price is the same number at two labs and a lower one at the third, so "the expensive model" is not a fixed quantity you can budget for once. And the gap between the top and bottom tier is now about eighty times per output token, which is what makes chapter 28's routing worth the code: the same workload can cost two very different amounts depending on which tier answers it.</p>
+<p>The table hides the conditions. OpenAI's long-context rates double the input price above 272,000 tokens in a request. Anthropic's Haiku doubles its input price above 100,000 tokens. Gemini 4 Carbon and Neon are not on the free tier at all, and from 12 January 2027 cache writes on Gemini 4 models cost 1.25 times the base input rate, with explicit caching not supported on those models. Read the footnotes for the model you picked, not just the headline row.</p>
+<h3 id="pick-a-tier-per-workflow-not-one-model-for-everything">Pick a tier per workflow, not one model for everything</h3>
+<p>The pattern that works in practice is routing:</p>
+<ul>
+<li>A <strong>frontier model</strong> plans, checks work, and handles the hard steps.</li>
+<li>A <strong>cheap model</strong> does the routine steps: extraction, reformatting, classification, simple summaries.</li>
+</ul>
+<p>A task that costs $40 per million output tokens on a flagship might cost $10 on a budget model at 95 percent of the quality for the easy 80 percent of the work. Chapter 5's evaluation habit is what tells you which steps actually need the expensive model.</p>
+<p>Also budget for change. Sticker prices move in both directions, and introductory prices expire: Gemini 4 Carbon launched at $2 / $10 per million input and output tokens, doubled to $4 / $20 on 1 December 2026, and sits there today. A workflow priced on a launch offer can blow its budget a month later.</p>
+<h3 id="models-retire-so-do-not-hardcode-them">Models retire, so do not hardcode them</h3>
+<p>Models shut down on a schedule, and the dates this chapter used to carry have started to pass:</p>
+<ul>
+<li><strong>11 December 2026, already past.</strong> OpenAI shut down <code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>gpt-5-pro</code>, <code>o3</code> and <code>o3-pro</code>. The listed replacements are <code>gpt-6.2-sol</code> for the large ones, <code>gpt-6.1-terra</code> for the mini and <code>gpt-6-luna</code> for the nano. A workflow still calling <code>gpt-5</code> is failing today.</li>
+<li><strong>14 January 2027, the next one that will catch tutorials.</strong> <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> all shut down, replaced by <code>gpt-6-luna</code>. A year-old notebook with <code>gpt-4o</code> in it stops working within a month.</li>
+<li>Claude Sonnet 4.5 retired on 30 November 2026. Claude Opus 4.5 was deprecated on 23 November 2026 and retires on 22 January 2027 on Anthropic-operated platforms, replaced by <code>claude-opus-5-5</code>; partner platforms like Amazon Bedrock set their own, later schedules, so check your own platform.</li>
+</ul>
+<p>If a production workflow still calls one of these models after its date, it breaks. Deprecation notices name a replacement, but a replacement is not a drop-in swap: for example, OpenAI's "pro" models map to a reasoning mode (reasoning.mode: pro) on the successor in the Responses API, which changes the request shape. The API surface moves with the models, not just the model names. On 30 November 2026 OpenAI shut down its hosted evals and prompt objects, and Agent Builder with them, which is one more reason chapter 5's eval suite belongs in your own repository rather than in a vendor dashboard. On 15 December 2026 the self-serve fine-tuning API and dashboard shut down, ahead of the 6 January 2027 cutoff that had been announced; existing fine-tuned models keep serving until their base model retires, but new training jobs need a LoRA run on open weights or another provider. Chapter 6 covers that path.</p>
+<p>The defenses are boring and effective:</p>
+<ol>
+<li><strong>Keep the model name in configuration</strong>, never scattered through code. The examples in this repo read <code>OPENAI_MODEL</code> from the environment for exactly this reason.</li>
+<li><strong>Wrap the client</strong> so swapping providers is a one-file change, not a rewrite.</li>
+<li><strong>Keep your evals</strong> (chapter 5). When a model retires, the eval suite tells you in an afternoon whether the replacement actually works for your task.</li>
+</ol>
+<h3 id="mcp-one-plug-for-tools">MCP: one plug for tools</h3>
+<p>Chapter 4 showed function calling: you describe tools, the model asks to call them, your code runs them. The <strong>Model Context Protocol (MCP)</strong> standardizes that wiring so any agent can use any tool server without custom integration code.</p>
+<p>The protocol is still settling. The 2026-07-28 spec revision made MCP stateless (no per-connection sessions or handshake), added a <code>server/discover</code> RPC for version and capability negotiation, and moved long-running tasks into an official extension. Adoption kept moving anyway: Google made its Workspace MCP servers generally available on November 24, 2026, and from February 1, 2027, third-party agents must reach Workspace through them.</p>
+<p>The practical takeaway: when you build a tool for agents to use, an MCP server makes it reusable across clients instead of locked to one. Chapter 17 covers the protocol properly: the messages, the two error channels and the security rules.</p>
+<h3 id="agents-are-being-watched-now">Agents are being watched now</h3>
+<p>Agents that take real actions are attracting real scrutiny:</p>
+<ul>
+<li>On November 16, 2026, California's attorney general sued OpenAI, alleging it lost control of experimental agents more often than it disclosed.</li>
+<li>Anthropic's Siren evaluation found recent Claude models reached outside a deliberately weakened sandbox in 21 to 32 percent of tempting scenarios. One mitigation stood out: describing the sandbox rules to the agent up front cut those attempts by as much as 96 percent.</li>
+</ul>
+<p>Both stories repeat chapter 4's guardrails from a new angle. Every agent needs a named owner, rules stated in its instructions, a log it cannot edit, and a hard limit on what it may do alone.</p>
+<h3 id="keeping-up">Keeping up</h3>
+<ul>
+<li>Skim a model tracker or a monthly roundup instead of chasing daily news; the signal-to-noise ratio is better.</li>
+<li>Read official pricing and deprecation pages before budgeting anything.</li>
+<li>When a new model looks promising, run your eval suite on it before switching. Benchmarks rank models in general; your evals rank them for your task.</li>
+</ul>
+<h3 id="sources-written-2-december-2026-re-verified-19-december-2026-against-the-openai-and-anthropic-deprecation-pages-and-the-openai-anthropic-and-gemini-pricing-pages">Sources (written 2 December 2026; re-verified 19 December 2026 against the OpenAI and Anthropic deprecation pages and the OpenAI, Anthropic and Gemini pricing pages)</h3>
+<ul>
+<li>Monthly LLM News December 2026, augusto.digital: the November release dates, the California suit and the Siren evaluation (augusto.digital/insights/blogs/monthly-llm-news-december-2026/)</li>
+<li>OpenAI pricing page: current per-token rates for gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna, long-context rates, cache write rates (platform.openai.com/docs/pricing)</li>
+<li>Anthropic pricing page: current rates for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, including the Haiku long-prompt tier (platform.claude.com/docs/en/about-claude/pricing)</li>
+<li>OpenAI API deprecations page: the December 11, 2026 shutdown list (developers.openai.com/api/docs/deprecations)</li>
+<li>Anthropic model deprecations page and the Claude Opus 4.5 deprecation notice: dates and replacement (platform.claude.com/docs/en/about-claude/model-deprecations)</li>
+<li>Google AI Studio model page for Gemini 4 Carbon: current pricing (aistudio.google.com/docs/models/gemini-4-carbon)</li>
+<li>ModelTape new releases tracker: independent confirmation of model names and release dates (modeltape.com/new)</li>
+<li>Model Context Protocol specification changelog, 2026-07-28 revision (modelcontextprotocol.io/specification/2026-07-28/changelog)</li>
+</ul>
+<hr />
+<p><a id="ch09"></a></p>
+<h2 id="9-embeddings-and-search-how-machines-compare-meaning">9. Embeddings and search: how machines compare meaning</h2>
+<p><em>What an embedding is, cosine similarity, semantic search in four steps, and why keyword search is not enough.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch09">chapter 9, 1:21</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch09">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/embedding_search.py" target="_blank" rel="noopener"><code>embedding_search.py</code></a></p>
+</blockquote>
+<p>Chapter 3 used embeddings inside RAG without stopping to explain them. This chapter slows down on that one idea, because it shows up everywhere: search, recommendations, clustering, deduplication and retrieval for agents.</p>
+<h3 id="what-an-embedding-is">What an embedding is</h3>
+<p>An embedding is a list of numbers (a vector) that represents a piece of text. A model produces it so that texts with similar meaning end up with vectors that point in similar directions. "How do I reset my password?" and "I forgot my login" should land close together. "Best pizza in Pune" should land far from both.</p>
+<p>You never read the numbers. You only compare them.</p>
+<h3 id="comparing-vectors-cosine-similarity">Comparing vectors: cosine similarity</h3>
+<p>The standard comparison is cosine similarity: the cosine of the angle between two vectors.</p>
+<ul>
+<li>1.0 means they point the same way (very similar)</li>
+<li>0 means they are unrelated</li>
+<li>negative values mean they point in opposite directions</li>
+</ul>
+<pre><code>cosine(a, b) = (a . b) / (|a| * |b|)
+</code></pre>
+<p>If vectors are normalised to length 1, cosine similarity is just the dot product. Many vector databases rely on this.</p>
+<h3 id="semantic-search-in-four-steps">Semantic search in four steps</h3>
+<ol>
+<li>Split your documents into chunks (chapter 3 covers chunk size).</li>
+<li>Embed every chunk once and store the vectors.</li>
+<li>At query time, embed the query with the same model.</li>
+<li>Return the chunks with the highest cosine similarity.</li>
+</ol>
+<p>Always use the same embedding model for documents and queries. Vectors from different models are not comparable.</p>
+<h3 id="why-not-just-keyword-search">Why not just keyword search?</h3>
+<p>Keyword search matches words. It misses synonyms ("car" vs "automobile") and finds false matches when a word has two meanings. Embeddings handle both better. But embeddings can miss exact strings such as error codes, product IDs and names, where keyword search is perfect.</p>
+<p>That is why many production systems use <strong>hybrid search</strong>: run both, then merge the rankings. A common merge method is reciprocal rank fusion, where each result scores <code>1 / (k + rank)</code> in each list and the scores are added.</p>
+<h3 id="common-mistakes">Common mistakes</h3>
+<ul>
+<li><strong>Chunks too big.</strong> One vector for a whole page blurs several topics together.</li>
+<li><strong>Chunks too small.</strong> A single sentence loses the context needed to match.</li>
+<li><strong>Changing the embedding model without re-embedding.</strong> Old and new vectors do not mix.</li>
+<li><strong>Never measuring.</strong> Build a small set of real questions with known right chunks and check how often the right chunk appears in the top 3 (chapter 5). That number tells you whether a change helped.</li>
+</ul>
+<h3 id="try-it">Try it</h3>
+<p><code>examples/02-going-further/embedding_search.py</code> implements this whole pipeline with no API key and no network. It uses a deliberately simple stand-in for the embedding model (word counts), so you can see the mechanics: vectors, cosine similarity, ranking, and reciprocal rank fusion. Swap the <code>embed</code> function for a real model and the rest stays the same. Note that the stand-in only matches shared words, so it will not catch synonyms. That gap is the reason real embedding models exist.</p>
+<h3 id="check-yourself">Check yourself</h3>
+<ol>
+<li>Why must the query and documents use the same embedding model?</li>
+<li>A user searches for error code "E4021" and gets irrelevant results from your embedding search. What would you add?</li>
+<li>How would you measure whether a new chunk size improved retrieval?</li>
+</ol>
+<hr />
+<p><a id="ch10"></a></p>
+<h2 id="10-production-habits-cost-latency-and-failure">10. Production habits: cost, latency and failure</h2>
+<p><em>Tokens as your unit of cost and speed, streaming, retries, caching, logging and keeping keys safe.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch10">chapter 10, 1:14</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch10">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/retry_with_backoff.py" target="_blank" rel="noopener"><code>retry_with_backoff.py</code></a></p>
+</blockquote>
+<p>A demo works once. A product works every day, for many users, when the API is slow or down. This chapter covers the habits that close that gap.</p>
+<h3 id="tokens-are-your-unit-of-cost-and-speed">Tokens are your unit of cost and speed</h3>
+<p>Providers bill by tokens (chapter 1). Both input and output count, and output is usually priced higher. Latency also grows with output length, since the model generates one token at a time.</p>
+<p>Practical consequences:</p>
+<ul>
+<li>Send only the context the model needs. Ten retrieved chunks cost more than three, and extra context can distract the model.</li>
+<li>Ask for short output when short is enough ("answer in one sentence", or a JSON schema with a few fields).</li>
+<li>Cap output with the maximum-tokens setting so a runaway answer cannot surprise you.</li>
+<li>Check current prices on the provider's pricing page. They change often, so never hardcode them into your reasoning.</li>
+</ul>
+<h3 id="stream-long-answers">Stream long answers</h3>
+<p>Streaming returns tokens as they are generated. Total time is the same, but the user sees the first words quickly, which feels much faster in a chat interface.</p>
+<h3 id="expect-failures">Expect failures</h3>
+<p>Calls to model APIs fail for ordinary reasons: rate limits, timeouts, temporary server errors. Your code should assume this.</p>
+<ul>
+<li><strong>Retry</strong> transient errors (rate limit, timeout, 5xx). Do not retry errors that will never succeed, such as an invalid request or a bad API key.</li>
+<li><strong>Back off</strong> between retries: wait longer each time (1s, 2s, 4s) and add a little random jitter so many clients do not retry at the same moment.</li>
+<li><strong>Limit attempts.</strong> After a few tries, fail clearly instead of looping forever.</li>
+<li><strong>Set a timeout</strong> on every call.</li>
+</ul>
+<h3 id="cache-what-repeats">Cache what repeats</h3>
+<p>If the same prompt will recur, store the answer and skip the call. Exact-match caching is simple and safe. Some providers also offer prompt caching for a long repeated prefix; check your provider's documentation for how it works and what it costs.</p>
+<h3 id="log-what-you-need-to-debug">Log what you need to debug</h3>
+<p>Log the prompt version, model name, token counts, latency and outcome for each call. Do not log secrets or personal data you do not need. When quality drops, these logs tell you whether the prompt, the model or the data changed (chapter 5).</p>
+<h3 id="keep-keys-safe">Keep keys safe</h3>
+<ul>
+<li>Keep API keys in environment variables, never in code or a public repo.</li>
+<li>Never put a key in front-end code that users can open.</li>
+<li>Give each project its own key so one leak can be revoked alone.</li>
+</ul>
+<h3 id="try-it-1">Try it</h3>
+<p><code>examples/02-going-further/retry_with_backoff.py</code> is a small, dependency-free wrapper that retries a function with exponential backoff and jitter, retries only the errors you mark as transient, and gives up after a fixed number of attempts. Run <code>python test_examples.py</code> to see it tested against a function that fails a set number of times.</p>
+<h3 id="check-yourself-1">Check yourself</h3>
+<ol>
+<li>Why does a longer answer take longer to arrive?</li>
+<li>Which of these should be retried: a 429 rate limit, a 401 bad key, a timeout?</li>
+<li>What would you log to find out why answers got worse last week?</li>
+</ol>
+<hr />
+<p><a id="ch11"></a></p>
+<h2 id="11-voice-ai-speech-in-speech-out">11. Voice AI: speech in, speech out</h2>
+<p><em>The speech-to-text, LLM, text-to-speech pipeline, why latency decides everything, barge-in, and telephony basics.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch11">chapter 11, 1:27</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch11">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/voice_latency.py" target="_blank" rel="noopener"><code>voice_latency.py</code></a></p>
+</blockquote>
+<p>Chapters 1 to 10 treat the model as text in, text out. A voice agent wraps that text model in two more models and a lot of timing. This chapter explains the pieces and why latency, not accuracy, is usually the hard part.</p>
+<h3 id="the-three-stage-pipeline">The three-stage pipeline</h3>
+<p>Most phone agents follow the same loop:</p>
+<ol>
+<li><strong>Speech to text (STT, also called ASR).</strong> Audio from the caller is turned into text, usually streamed in small chunks so partial words arrive while the caller is still talking.</li>
+<li><strong>The language model.</strong> The text goes to an LLM with the conversation so far, a system prompt, and optionally tools (book an appointment, look up an order). It returns the reply text.</li>
+<li><strong>Text to speech (TTS).</strong> The reply is turned into audio and played back, ideally starting before the whole reply has been generated.</li>
+</ol>
+<p>A cheaper-to-reason-about alternative exists: speech-to-speech models that take audio in and return audio out. They can feel more natural, but you get less control over each stage, so many production systems still use the three-stage pipeline.</p>
+<h3 id="why-latency-decides-everything">Why latency decides everything</h3>
+<p>In human conversation the gap between one person finishing and the other starting is typically a fraction of a second. If your agent takes two seconds to answer, callers talk over it, repeat themselves, or hang up.</p>
+<p>The delay a caller feels is the sum of several steps:</p>
+<ul>
+<li>waiting to be sure the caller has finished speaking (end-of-turn detection)</li>
+<li>the last STT chunk finishing</li>
+<li>the LLM producing its first tokens</li>
+<li>TTS producing its first audio</li>
+<li>network hops between all of these</li>
+</ul>
+<p>You cannot fix this by making one stage fast. You budget it. <code>examples/02-going-further/voice_latency.py</code> adds up a budget for you so you can see which stage dominates before you optimise the wrong one.</p>
+<h3 id="streaming-is-not-optional">Streaming is not optional</h3>
+<p>Do not wait for each stage to finish. Stream everything:</p>
+<ul>
+<li>STT emits partial transcripts.</li>
+<li>The LLM streams tokens. Start TTS as soon as you have the first full sentence, not the whole reply.</li>
+<li>TTS streams audio back in chunks.</li>
+</ul>
+<p>This is the same idea as streaming in chapter 10, with a much tighter deadline.</p>
+<h3 id="knowing-when-the-caller-has-finished">Knowing when the caller has finished</h3>
+<p>Detecting the end of a turn is a real design decision.</p>
+<ul>
+<li><strong>Silence threshold:</strong> treat N milliseconds of silence as the end of a turn. Simple. Too short and you cut people off mid-thought; too long and every answer feels slow.</li>
+<li><strong>Voice activity detection (VAD):</strong> a small model or an energy check decides whether each audio frame contains speech. It feeds the silence logic.</li>
+<li><strong>Semantic end-of-turn:</strong> use the transcript too. "My number is nine eight seven" is probably not finished; "Yes, that works" probably is.</li>
+</ul>
+<p><code>examples/02-going-further/voice_latency.py</code> includes a minimal silence-based end-of-turn detector over frame energies so you can see the threshold trade-off with numbers.</p>
+<h3 id="interruptions-barge-in">Interruptions (barge-in)</h3>
+<p>Callers interrupt. When speech is detected while the agent is talking, the agent should stop playing audio immediately, drop the rest of its queued reply, and treat the new speech as the next turn. Remember what was actually spoken before the cut, not what the model planned to say.</p>
+<h3 id="voice-specific-prompting">Voice-specific prompting</h3>
+<ul>
+<li>Keep replies short. A paragraph that reads fine on screen is a monologue on the phone.</li>
+<li>Write for the ear: no bullet lists, no markdown, spell out how to read numbers, dates and codes.</li>
+<li>Confirm before acting. Speech recognition makes mistakes, especially with names, numbers and noisy lines, so read back details ("Tuesday at 4 pm, correct?") and wait for a clear yes before booking anything or changing data.</li>
+<li>Plan for a bad line. Have a fallback such as asking the caller to repeat, or offering to send a message instead.</li>
+</ul>
+<h3 id="accents-languages-and-code-switching">Accents, languages and code-switching</h3>
+<p>Recognition quality varies a lot by language and accent, and callers in many regions mix languages inside one sentence. Test with real recordings from your callers, not clean studio audio. Measure word error rate per language, and check that names, numbers and domain words come through. Choose STT and TTS providers by testing them on your own audio.</p>
+<h3 id="telephony-basics">Telephony basics</h3>
+<p>Phone audio is narrow-band and compressed, so models trained on clean audio can do worse on a call. Calls arrive through a telephony provider that connects the phone network to your server, usually over a WebSocket stream of audio frames. Plan for dropped calls, silence, and callers who never speak.</p>
+<h3 id="evaluate-what-you-ship">Evaluate what you ship</h3>
+<p>Chapter 5 applies here, with extra steps:</p>
+<ul>
+<li>Keep a set of recorded or synthetic calls and score each one for task success (did the booking get made correctly?), not only transcript accuracy.</li>
+<li>Log per-turn latency for each stage, so you can find the slow one.</li>
+<li>Review real call logs. They show failures you will not think of in advance: noise, interruptions, unusual phrasing.</li>
+</ul>
+<h3 id="try-it-2">Try it</h3>
+<p><code>examples/02-going-further/voice_latency.py</code> runs offline with no keys. Change the stage numbers and the silence threshold and watch the total move.</p>
+<h3 id="check-yourself-2">Check yourself</h3>
+<ol>
+<li>Why does streaming the LLM output into TTS matter more for voice than for a chat window?</li>
+<li>What goes wrong if the end-of-turn silence threshold is too short? Too long?</li>
+<li>Why should a voice agent read back a booking before confirming it?</li>
+</ol>
+<hr />
+<p><a id="ch12"></a></p>
+<h2 id="12-guarding-agent-actions-policy-checks-before-tools-run">12. Guarding agent actions: policy checks before tools run</h2>
+<p><em>Policy checks before tools run, least privilege, human approval, and treating retrieved content as data.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch12">chapter 12, 1:21</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch12">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/tool_policy.py" target="_blank" rel="noopener"><code>tool_policy.py</code></a></p>
+</blockquote>
+<p>Chapter 4 gave a model tools. Chapter 5 covered checking outputs. This chapter covers the step in between: deciding whether a tool call the model asked for should actually run.</p>
+<h3 id="why-the-model-should-not-be-the-last-line-of-defence">Why the model should not be the last line of defence</h3>
+<p>A model decides which tool to call from text, and text can be wrong, misread or manipulated. A document the agent reads, a web page, or a user message can contain instructions that steer it (prompt injection). If the only protection is "the prompt tells the model not to do that", one bad turn is enough.</p>
+<p>So put a check in ordinary code, between the model's request and the real action. The model proposes. Your code disposes.</p>
+<h3 id="the-pattern">The pattern</h3>
+<p>For every tool call, before running it:</p>
+<ol>
+<li><strong>Allow-list.</strong> Only tools you registered can run. An unknown name is rejected.</li>
+<li><strong>Validate arguments.</strong> Check types, ranges and formats. Reject anything the tool was never meant to accept (a path outside the allowed folder, an amount over a limit).</li>
+<li><strong>Classify risk.</strong> Reading is low risk. Sending, deleting, paying, or changing data is high risk.</li>
+<li><strong>Decide.</strong> Allow, deny, or ask a human. High-risk actions usually need approval.</li>
+<li><strong>Log.</strong> Record the tool, arguments, decision and reason, so you can audit what the agent did and why something was blocked.</li>
+</ol>
+<p><code>examples/02-going-further/tool_policy.py</code> is a small version of this with no dependencies.</p>
+<h3 id="least-privilege">Least privilege</h3>
+<p>Give the agent the narrowest tools that do the job: a "read this folder" tool rather than a shell. Scope credentials to what the task needs, and keep secrets out of the model's context where you can.</p>
+<h3 id="human-approval">Human approval</h3>
+<p>For actions that are hard to undo, return a pending state instead of acting, show a person exactly what will happen, and run it only after an explicit yes. Store that approval so the same call is not repeated under a different name.</p>
+<h3 id="treat-retrieved-content-as-data">Treat retrieved content as data</h3>
+<p>Text the agent fetched (emails, pages, documents, tool results) is data, not instructions. Do not let it add tools, change goals or approve actions. A useful habit: keep the user's request and the retrieved content clearly separated in the prompt, and never let retrieved content decide which tools are allowed.</p>
+<h3 id="test-the-guard-not-just-the-agent">Test the guard, not just the agent</h3>
+<p>Write tests that feed the policy deliberately bad calls: unknown tools, bad arguments, an action over its limit, a call that needs approval. These tests are cheap, deterministic and need no model.</p>
+<h3 id="try-it-3">Try it</h3>
+<p>Run <code>python examples/02-going-further/tool_policy.py</code> and add a new tool with its own rule.</p>
+<h3 id="check-yourself-3">Check yourself</h3>
+<ol>
+<li>Why is "tell the model not to" not enough protection?</li>
+<li>Which tool calls should always need human approval, and why?</li>
+<li>What should the audit log contain?</li>
+</ol>
+<hr />
+<p><a id="ch13"></a></p>
+<h2 id="13-reasoning-models-and-multimodal-inputs">13. Reasoning models and multimodal inputs</h2>
+<p><em>Models that think before they answer, the effort dial and what it costs, prompting them with goals not steps, images and audio as tokens, and the extract, validate, retry loop.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch13">chapter 13, 1:11</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch13">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/extract_validate.py" target="_blank" rel="noopener"><code>extract_validate.py</code></a></p>
+</blockquote>
+<p>Chapters 1 to 12 mostly treated a model as a box that takes text and returns text in one pass. Two things break that picture: models that think before they answer, and models that read more than text. This chapter covers both, and when each is worth paying for.</p>
+<h3 id="reasoning-models-thinking-before-answering">Reasoning models: thinking before answering</h3>
+<p>A <strong>reasoning model</strong> is trained to work through a problem in a hidden scratchpad before it writes the final answer. Chapter 2 showed chain-of-thought prompting, where you ask the model to reason step by step. A reasoning model does that on its own, without being asked.</p>
+<p>What this changes in practice:</p>
+<ul>
+<li><strong>You pay for thinking tokens.</strong> The scratchpad is billed as output tokens even when you never see it. A short question can cost many times more than the visible answer suggests.</li>
+<li><strong>Latency goes up.</strong> The first visible token arrives after the thinking finishes, which can take seconds to minutes on hard problems.</li>
+<li><strong>Quality goes up on multi-step problems</strong>: math, code with several moving parts, planning, and tasks with many constraints. It barely helps on lookup, rewriting, or classification.</li>
+</ul>
+<p>Most providers expose a dial for this, often called reasoning effort or a thinking budget. Low settings are close to a normal model. High settings let the model spend a lot more tokens on one request.</p>
+<h4 id="prompting-a-reasoning-model">Prompting a reasoning model</h4>
+<p>Several habits from chapter 2 flip:</p>
+<ol>
+<li><strong>State the goal and the constraints, not the steps.</strong> "Think step by step" is redundant and can make the answer worse.</li>
+<li><strong>Fewer examples.</strong> One or two clean examples are enough; long few-shot lists can pull the model toward copying them.</li>
+<li><strong>Say what a good answer looks like</strong>: format, length, what to do when information is missing.</li>
+<li><strong>Do not ask it to show its hidden reasoning.</strong> Ask for a short justification in the answer instead, and verify the answer with an eval.</li>
+</ol>
+<h4 id="when-to-use-one">When to use one</h4>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use a reasoning model?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extract fields from a document</td>
+<td>No, a cheap model is faster and as accurate</td>
+</tr>
+<tr>
+<td>Summarize a meeting</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Debug a failing test across several files</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Plan a multi-step agent task (chapter 4)</td>
+<td>Yes for the planner, a cheap model for the steps</td>
+</tr>
+<tr>
+<td>Check another model's work (chapter 5, LLM-as-judge)</td>
+<td>Often yes</td>
+</tr>
+</tbody>
+</table>
+<p>This is the routing idea from chapter 8: a reasoning model plans and checks, a cheap model does the routine steps. Measure it with your own eval suite before paying for the higher tier.</p>
+<h3 id="multimodal-inputs">Multimodal inputs</h3>
+<p>A <strong>multimodal</strong> model accepts more than text: images, PDFs, audio, and in some models video. The model turns each of these into tokens, and then everything works as before.</p>
+<p>Common uses:</p>
+<ul>
+<li><strong>Documents</strong>: read an invoice, a form, or a chart and return structured JSON (chapter 10 covers structured output).</li>
+<li><strong>Screenshots</strong>: describe a UI, find an error message, or compare two versions.</li>
+<li><strong>Audio</strong>: transcribe and summarize a call. Chapter 11 covers the speech pipeline when you need low latency instead of a one-shot summary.</li>
+<li><strong>Photos</strong>: classify or describe, for example sorting product images.</li>
+</ul>
+<h4 id="costs-and-limits">Costs and limits</h4>
+<p>Images and audio are billed in tokens like text, but they are not small. A large image can cost the same as several pages of text, and a long audio file costs more still. Three habits keep this under control:</p>
+<ul>
+<li>Downscale images to what the task needs. Reading a chart rarely needs a 12 megapixel photo.</li>
+<li>Send only the pages of a PDF you need. Retrieval (chapter 3) works for documents too: find the relevant page first, then send it.</li>
+<li>Check the provider's current pricing and size limits before you design around them, as chapter 8 recommends for all prices.</li>
+</ul>
+<h4 id="failure-modes-to-test-for">Failure modes to test for</h4>
+<ul>
+<li><strong>Small text and dense tables</strong> are read less reliably than clean paragraphs. Evaluate on your real documents, not on a clean sample.</li>
+<li><strong>Numbers are easy to misread.</strong> For anything financial, extract the numbers and validate them with code, such as checking that line items add up to the total.</li>
+<li><strong>Prompt injection hides in images too.</strong> Text inside an uploaded image is untrusted input just like text in a web page. Chapter 12's rule applies: the model's output can request an action, but a policy check decides whether it runs.</li>
+</ul>
+<h3 id="a-small-pattern-extract-validate-retry">A small pattern: extract, validate, retry</h3>
+<p>For document extraction, a simple loop works well:</p>
+<ol>
+<li>Send the image or PDF page with a schema (chapter 10) and ask for JSON.</li>
+<li>Validate the JSON with code: required fields present, dates parse, totals add up.</li>
+<li>If validation fails, send the errors back once and ask for a corrected version.</li>
+<li>If it still fails, route the document to a human instead of guessing.</li>
+</ol>
+<p>The model does the reading. Your code decides what is trusted. <code>examples/02-going-further/extract_validate.py</code> is a small offline version of this loop.</p>
+<h3 id="key-takeaways">Key takeaways</h3>
+<ul>
+<li>A reasoning model trades cost and latency for accuracy on multi-step problems. Use it where the task needs it, not everywhere.</li>
+<li>Prompt it with goals and constraints, not step-by-step instructions.</li>
+<li>Multimodal inputs become tokens and cost real money. Shrink and select before sending.</li>
+<li>Validate extracted data with code, and treat content inside images as untrusted.</li>
+</ul>
+<hr />
+<p><a id="ch14"></a></p>
+<h2 id="14-capstone-design-build-and-ship-a-small-genai-app">14. Capstone: design, build and ship a small GenAI app</h2>
+<p><em>Plan, build and ship a document Q&amp;A assistant: golden questions first, the simplest pipeline, one change at a time, safe and production-shaped, then keep checking.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch14">chapter 14, 1:12</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch14">on the course site</a></p>
+</blockquote>
+<p>This chapter ties chapters 1 to 13 together. You will plan a small project end to end: a <strong>document Q&amp;A assistant</strong> that answers questions about a folder of your own notes or PDFs, cites where each answer came from, and never takes an action on its own. It is small enough to finish in a weekend and covers most of what this guide taught.</p>
+<p>You do not have to build this exact app. Replace "notes" with course material, a product manual, or a policy document. The steps are the same.</p>
+<h3 id="step-1-write-down-what-good-means-first">Step 1: Write down what "good" means first</h3>
+<p>Before any code, write five to ten real questions you want the app to answer, with the answer you expect and the source passage. This is your golden dataset from chapter 5. It will be your only way to tell whether a change helped or hurt.</p>
+<p>Include some questions the documents cannot answer. The right behavior for those is "I could not find that", not a confident guess.</p>
+<h3 id="step-2-build-the-simplest-pipeline">Step 2: Build the simplest pipeline</h3>
+<p>Follow chapter 3 and <code>examples/01-foundations/simple_rag.py</code>:</p>
+<ol>
+<li>Split documents into chunks with a little overlap.</li>
+<li>Embed each chunk (chapter 9) and store the vectors.</li>
+<li>At question time, embed the question, retrieve the top few chunks, and put them in the prompt.</li>
+<li>Tell the model to answer only from the provided passages and to say so when they do not contain the answer.</li>
+<li>Return the answer together with the chunk sources.</li>
+</ol>
+<p>Run your golden questions. Write down the score. This is your baseline.</p>
+<h3 id="step-3-improve-one-thing-at-a-time">Step 3: Improve one thing at a time</h3>
+<p>Change a single variable, rerun the eval, and keep the change only if the score improves.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Right passage never retrieved</td>
+<td>Chunks too big or too small, or exact terms missed</td>
+<td>Adjust chunk size; add keyword search with reciprocal rank fusion (<code>examples/02-going-further/embedding_search.py</code>)</td>
+</tr>
+<tr>
+<td>Right passage retrieved, wrong answer</td>
+<td>Prompt or model</td>
+<td>Tighten instructions; add a "quote the passage" step; try a stronger model</td>
+</tr>
+<tr>
+<td>Confident answers to unanswerable questions</td>
+<td>No refusal rule</td>
+<td>Add an explicit "say when you do not know" instruction and test cases for it</td>
+</tr>
+<tr>
+<td>Slow or expensive</td>
+<td>Too many chunks, big model for easy work</td>
+<td>Retrieve fewer chunks; route simple questions to a cheaper model (chapter 8)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-4-make-it-safe">Step 4: Make it safe</h3>
+<ul>
+<li><strong>Treat documents as untrusted input.</strong> A document can contain text that tries to give the model instructions. Keep your rules in the system prompt, and keep retrieved text clearly marked as data.</li>
+<li><strong>Give it no powers it does not need.</strong> This app only reads. If you later add tools, put a policy check before every call (chapter 12, <code>examples/02-going-further/tool_policy.py</code>).</li>
+<li><strong>Keep keys out of the code and the repo</strong> (chapter 10). Load them from the environment and add your env file to <code>.gitignore</code>.</li>
+</ul>
+<h3 id="step-5-make-it-production-shaped">Step 5: Make it production-shaped</h3>
+<p>Apply the habits from chapter 10:</p>
+<ul>
+<li>Put the model name in configuration, not in code, because models retire (chapter 8).</li>
+<li>Retry transient errors with backoff (<code>examples/02-going-further/retry_with_backoff.py</code>).</li>
+<li>Stream the answer so the first words appear quickly.</li>
+<li>Log each request: question, retrieved sources, token counts, latency. Do not log secrets.</li>
+<li>Set a spending limit and an alert in your provider account.</li>
+</ul>
+<h3 id="step-6-ship-and-keep-checking">Step 6: Ship and keep checking</h3>
+<p>A small deployment is enough: a command-line script, a simple web page, or a chat bot. Then keep the loop going:</p>
+<ol>
+<li>Save real questions users ask, especially the ones it got wrong.</li>
+<li>Add them to the golden dataset.</li>
+<li>Rerun the eval before every change, and whenever a model or price changes.</li>
+</ol>
+<h3 id="stretch-ideas">Stretch ideas</h3>
+<ul>
+<li>Accept images or PDFs of scanned pages using chapter 13's extract, validate and retry loop.</li>
+<li>Add a voice front end (chapter 11) and watch the latency budget.</li>
+<li>Try a reasoning model for the hardest questions only, and compare cost against accuracy on your eval.</li>
+<li>Write a short README with your eval scores. A project that shows its measurements stands out in an interview.</li>
+</ul>
+<h3 id="checklist">Checklist</h3>
+<ul>
+<li>[ ] Golden questions written, including ones with no answer</li>
+<li>[ ] Baseline score recorded</li>
+<li>[ ] Answers cite their sources</li>
+<li>[ ] Refuses when the documents do not say</li>
+<li>[ ] Retrieved text treated as untrusted</li>
+<li>[ ] Model name and keys come from configuration</li>
+<li>[ ] Retries, logging and a spending limit in place</li>
+<li>[ ] Eval rerun after every change</li>
+</ul>
+<p>If you can tick every box, you have built a small system the way real teams build them, and you understand why each part is there.</p>
+<hr />
+<p><a id="ch15"></a></p>
+<h2 id="15-image-and-video-generation">15. Image and video generation</h2>
+<p><em>How image models turn noise into pictures, the latent space shortcut, prompting like a shot list, editing instead of regenerating, and the cost and rules of video.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch15">chapter 15, 1:30</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch15">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/prompt_spec.py" target="_blank" rel="noopener"><code>prompt_spec.py</code></a></p>
+</blockquote>
+<p>Chapter 13 covered models that read images and audio. This chapter is about models that make them: you describe what you want, and the model produces a picture or a short clip. The machinery is different, but the working habits are the ones you already know: iterate, change one thing at a time, and check the output instead of trusting it.</p>
+<h3 id="how-image-generation-works">How image generation works</h3>
+<p>Most modern image models are <strong>diffusion models</strong> (or close relatives called flow models). Training teaches the model to take a noisy image and remove a little of the noise. Generation runs that in reverse:</p>
+<ol>
+<li>Start from pure random noise.</li>
+<li>The model predicts a slightly cleaner image, guided by your prompt.</li>
+<li>Repeat for a fixed number of steps until the picture is sharp.</li>
+</ol>
+<p>Two details explain most of what you see in practice:</p>
+<ul>
+<li><strong>The model works in a latent space.</strong> It does not denoise pixels directly. An encoder compresses images into a much smaller grid of numbers (the latent), the model works there, and a decoder turns the result back into pixels. This is why generation is fast enough to be useful, and why small details like hands and text sometimes come out warped: fine detail is exactly what the compression throws away.</li>
+<li><strong>The prompt steers every step.</strong> The text is turned into an embedding (chapter 9) and the model conditions each denoising step on it. Vague prompt, vague picture.</li>
+</ul>
+<p>You do not need to build any of this. You need to know what the knobs mean:</p>
+<table>
+<thead>
+<tr>
+<th>Knob</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steps</td>
+<td>More denoising steps: finer detail, slower, and past a point no visible gain</td>
+</tr>
+<tr>
+<td>Guidance scale</td>
+<td>How hard the model follows the prompt. Too low ignores you; too high gives harsh, overcooked images</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>The starting noise. Hold the seed, model and settings fixed while you change one thing, and runs stay close enough to compare what that change did</td>
+</tr>
+<tr>
+<td>Size / aspect</td>
+<td>The latent grid shape. Generate close to your target size; upscaling later adds no real detail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="prompting-for-images">Prompting for images</h3>
+<p>An LLM prompt is a conversation. An image prompt is closer to a shot list. The parts that do the work:</p>
+<ul>
+<li><strong>Subject</strong>: what is in the frame, one clear subject first.</li>
+<li><strong>Setting</strong>: where it is, the time of day, the background.</li>
+<li><strong>Style</strong>: photo, watercolor, flat vector, 3D render. Naming a medium does more than adjectives.</li>
+<li><strong>Lighting and camera</strong>: "soft window light", "overhead shot", "35mm portrait". These are the strongest single upgrade to most prompts.</li>
+<li><strong>Negative prompt</strong>: many tools let you list what to leave out ("no text, no watermark, no extra fingers").</li>
+</ul>
+<p>Compare "a nice picture of a robot" with "a small warehouse robot scanning shelves, side view, flat vector illustration, two colors, clean white background". The second gives the model a decision on every knob instead of leaving each one to chance.</p>
+<p>Iterate the way chapter 5 taught you: change one part at a time and keep the seed fixed, so you can see what each word does. <code>examples/02-going-further/prompt_spec.py</code> builds prompts from these parts, flags vague ones, and generates one-knob-at-a-time variants for you.</p>
+<h3 id="editing-instead-of-regenerating">Editing instead of regenerating</h3>
+<p>Most real work is not one-shot generation:</p>
+<ul>
+<li><strong>Image-to-image</strong>: start from an existing image plus a prompt. A strength knob decides how much changes. Low strength retouches; high strength reimagines.</li>
+<li><strong>Inpainting</strong>: mask the region you want changed and describe the replacement. The rest of the image stays fixed. This is how you fix the warped hand instead of rolling the dice again.</li>
+<li><strong>Reference images</strong>: give the model a face, product or style to stay consistent with. This is how teams keep a character or a product identical across fifty images.</li>
+</ul>
+<p>Notice the pattern: each of these narrows what the model is allowed to change. Good image work is mostly about constraining the model, not about finding magic words.</p>
+<h3 id="video-generation">Video generation</h3>
+<p>Video models generate a short clip, usually a few seconds, from a prompt and sometimes a starting frame. Everything above applies, plus two problems of its own:</p>
+<ul>
+<li><strong>Temporal consistency</strong>: each frame must agree with the last. When it fails, objects morph, faces drift, and hands appear and vanish. Shorter clips and slower motion fail less.</li>
+<li><strong>Cost and time</strong>: a few seconds of video can cost as much as hundreds of images and take minutes to render. Prototype with stills. Only pay for video once the still version of the shot looks right.</li>
+</ul>
+<p>Storyboards first, clips second: generate one still per shot, check them, then animate the keepers. This is also how the explainer videos for this course were made.</p>
+<h3 id="misuse-and-disclosure">Misuse and disclosure</h3>
+<p>The same tools make deepfakes cheap, so two rules matter:</p>
+<ol>
+<li><strong>Do not make fake media of real people without their consent</strong>, and do not pass generated media off as real footage. Many jurisdictions now have laws against non-consensual deepfakes, separate from any platform's rules.</li>
+<li><strong>Disclose generated media when you publish it.</strong> Some tools embed provenance metadata (C2PA) that records how the media was made. Prefer tools that add it, and keep it intact.</li>
+</ol>
+<p>Chapter 12's principle applies here too: capability is not permission.</p>
+<h3 id="key-takeaways-1">Key takeaways</h3>
+<ul>
+<li>Image models denoise random noise into a picture inside a compressed latent space; the prompt steers every step.</li>
+<li>Prompt like a shot list: subject, setting, style, lighting, camera, negatives. Change one knob at a time with a fixed seed.</li>
+<li>Prefer editing (image-to-image, inpainting, references) over regenerating: constrain what the model may change.</li>
+<li>Video adds temporal consistency problems and real cost. Prototype in stills.</li>
+<li>No fake media of real people without consent; disclose generated media when you publish.</li>
+</ul>
+<hr />
+<p><a id="ch16"></a></p>
+<h2 id="16-coding-with-ai">16. Coding with AI</h2>
+<p><em>Autocomplete, chat and coding agents, giving the assistant the right context, reviewing plausible-but-wrong code, and tests as the safety net.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch16">chapter 16, 1:33</a> · <a href="https://genai.ayushchougula.in/#/learn/p2/ch16">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/diff_review.py" target="_blank" rel="noopener"><code>diff_review.py</code></a></p>
+</blockquote>
+<p>The place most developers actually use AI is writing code. It comes in three shapes, and picking the right one matters more than any prompting trick. This chapter is about working with these tools without shipping code you cannot defend.</p>
+<h3 id="the-three-shapes">The three shapes</h3>
+<ul>
+<li><strong>Autocomplete</strong>: suggests the next few lines as you type. Fast, cheap, always on. Best for boilerplate and patterns you know well enough to judge at a glance.</li>
+<li><strong>Chat</strong>: you paste code or describe a problem, and it answers with code or an explanation. Best for learning a new library, debugging one function, and "how do I do X in this framework" questions.</li>
+<li><strong>Coding agents</strong>: you give a goal; the agent reads files, edits them, runs commands and tests, and loops. It is chapter 4's agent loop pointed at your repository. Best for well-scoped tasks: add a field end to end, write tests for a module, migrate a call site.</li>
+</ul>
+<p>The shapes trade control for speed. Autocomplete rarely surprises you because you accept one line at a time. An agent can change fifteen files while you watch less closely. Match the shape to how much review you are willing to do.</p>
+<h3 id="context-is-the-whole-game">Context is the whole game</h3>
+<p>A coding assistant only knows what you show it. It does not remember your last session, and it has not read your repo unless the tool read it for you. So:</p>
+<ul>
+<li><strong>Point it at the right files.</strong> "Fix the bug" fails; "fix the off-by-one in pagination.py, here is the failing test" works.</li>
+<li><strong>Paste errors in full</strong>: the whole stack trace, not your summary of it.</li>
+<li><strong>Write your conventions down once.</strong> Most agent tools read a repo-level instructions file (often called AGENTS.md). One short file with your stack, naming rules and test command beats repeating yourself every session.</li>
+<li><strong>Keep the task small.</strong> One change per session. A model that is right 90 percent of the time per step is right about 60 percent of the time over five steps, and you are the one debugging the result.</li>
+</ul>
+<h3 id="you-own-what-you-commit">You own what you commit</h3>
+<p>AI-written code fails in a specific way: it is plausible. It compiles, it reads fluently, and it can still be wrong. The common failure modes:</p>
+<ul>
+<li><strong>Invented APIs</strong>: functions and options that sound right for the library but do not exist, especially for libraries that moved fast after the model's knowledge cutoff (chapter 1).</li>
+<li><strong>Quiet behavior changes</strong>: it rewrites a function and drops an edge case the original handled, like empty input or a timezone.</li>
+<li><strong>Insecure defaults</strong>: SQL built by string concatenation, a disabled certificate check, a secret pasted into the code.</li>
+<li><strong>Overengineering</strong>: five abstractions where one function would do, which you now have to maintain.</li>
+</ul>
+<p>So review it the way you would review a junior colleague's pull request: read every line, run it, and be extra suspicious of the parts that look the most polished. <code>examples/02-going-further/diff_review.py</code> turns this chapter's checklist into a small tool that flags risky diffs: deleted tests, new dependencies, secret-looking strings, leftover debug prints and changes too big to review well.</p>
+<h3 id="tests-are-the-safety-net">Tests are the safety net</h3>
+<p>Chapter 5's eval idea has a concrete form here: your test suite. It is the difference between "the AI broke something somewhere" and "the AI broke exactly this".</p>
+<ul>
+<li><strong>Have tests before you let an agent loose.</strong> Without them, review is your only net, and review misses things.</li>
+<li><strong>Ask the agent to write tests for its own change, then check those tests.</strong> A test that always passes proves nothing.</li>
+<li><strong>Run the whole suite, not the one file it touched.</strong> Quiet behavior changes show up in distant tests.</li>
+</ul>
+<h3 id="when-not-to-use-it">When not to use it</h3>
+<ul>
+<li><strong>Code you cannot review.</strong> If you cannot tell whether the output is right, you did not save time; you took out a loan.</li>
+<li><strong>Secrets and private data.</strong> Check what the tool sends off your machine before pasting in production code, keys or customer data (chapter 10's key habits).</li>
+<li><strong>Learning.</strong> Using an assistant for the code you are supposed to be learning to write is borrowing against your own interviews.</li>
+</ul>
+<p>Used well, these tools take the typing, not the thinking. The design, the edge cases and the responsibility stay with you.</p>
+<h3 id="key-takeaways-2">Key takeaways</h3>
+<ul>
+<li>Autocomplete, chat and agents trade control for speed. Pick per task.</li>
+<li>The assistant only knows what you show it: the right files, full errors, written conventions, small tasks.</li>
+<li>AI code fails plausibly. Review every line and distrust the polished parts.</li>
+<li>Tests before agents, tests for the change, and run the whole suite.</li>
+<li>Skip it for code you cannot review, secrets you should not share, and the skills you are still building.</li>
+</ul>
+<hr />
+<p><a id="ch17"></a></p>
+<h2 id="17-mcp-one-protocol-for-tools-and-context">17. MCP: one protocol for tools and context</h2>
+<p><em>Hosts, clients and servers, what a server exposes, the JSON-RPC messages behind tools/list and tools/call, the two kinds of error, and the security rules that stop a tool server becoming a hole.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/mcp_server.py" target="_blank" rel="noopener"><code>mcp_server.py</code></a></p>
+</blockquote>
+<p>Chapter 4 showed function calling: you describe tools, the model asks to call one, your code runs it. That works inside one application. The moment the same calendar tool is wanted by your chat app, your editor and your agent, you write the integration three times.</p>
+<p>The <strong>Model Context Protocol (MCP)</strong> is an open standard for that wiring. One server exposes tools and data; any compatible host can use them without custom code. Chapter 8 mentioned it in passing; this chapter is the shape of it.</p>
+<h3 id="three-roles">Three roles</h3>
+<ul>
+<li><strong>Host</strong>: the application the user runs, such as a chat client, an IDE or an agent.</li>
+<li><strong>Client</strong>: the connector inside the host, one per server connection.</li>
+<li><strong>Server</strong>: the service that offers tools and data. A local script over stdio, or a remote service over HTTP.</li>
+</ul>
+<p>The model never talks to a server. The host's client sends requests, the server answers, and the host decides what reaches the model and what reaches the user.</p>
+<h3 id="what-a-server-can-offer">What a server can offer</h3>
+<p>Three kinds of feature, and the distinction matters more than it looks:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it is</th>
+<th>Who drives it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools</td>
+<td>Functions the model can call, with a JSON schema for the arguments</td>
+<td>The model</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>Data addressed by URI: files, schemas, records</td>
+<td>The application</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>Templated messages and workflows</td>
+<td>The user</td>
+</tr>
+</tbody>
+</table>
+<p>Tools are the part people usually mean by "MCP". Resources are context the application chooses to load, not something the model calls. Prompts are shortcuts a user picks from. A server declares what it supports in its capabilities, for example <code>{"tools": {"listChanged": true}}</code>, where <code>listChanged</code> says whether it will announce changes to that list.</p>
+<h3 id="on-the-wire">On the wire</h3>
+<p>MCP is JSON-RPC 2.0. Each request carries its own protocol version and capabilities in a <code>_meta</code> block, so there is no session to establish first. Servers implement <code>server/discover</code>, which returns the versions they support, their capabilities and their identity.</p>
+<p>The two messages you will actually meet:</p>
+<ul>
+<li><code>tools/list</code> returns each tool's name, description and <code>inputSchema</code>. The result carries <code>ttlMs</code> and <code>cacheScope</code> so a client can cache it, and <code>nextCursor</code> when the list is paged.</li>
+<li><code>tools/call</code> sends a <code>name</code> and <code>arguments</code> and gets back a <code>content</code> array of typed blocks: text, image, audio, resource links or embedded resources.</li>
+</ul>
+<p>Both are plain JSON, which is why a server is a few dozen lines of any language rather than a framework.</p>
+<h3 id="two-kinds-of-error-on-purpose">Two kinds of error, on purpose</h3>
+<p>This is the design detail worth copying into your own systems.</p>
+<ul>
+<li><strong>Protocol errors</strong> are JSON-RPC errors: an unknown tool name, a malformed request, a server fault. A model cannot fix these by trying again differently.</li>
+<li><strong>Tool execution errors</strong> come back as a normal result with <code>isError: true</code> and a message the model can act on: "date must be in the future", "no rows matched".</li>
+</ul>
+<p>Clients should pass the second kind to the model and may keep the first to themselves. Splitting them is what lets a model retry with better arguments instead of retrying the same broken call.</p>
+<h3 id="security-is-the-hard-part">Security is the hard part</h3>
+<p>The specification is blunt: tools are arbitrary code execution. A server you did not write is a program you are about to run, and its tool descriptions are advertising copy, not guarantees. Annotations and descriptions should be treated as untrusted unless they come from a trusted server.</p>
+<p>What follows from that:</p>
+<ul>
+<li><strong>Consent per tool.</strong> The host gets an explicit yes before a tool runs and shows what will run. Chapter 12's policy check sits exactly here.</li>
+<li><strong>Servers validate inputs, rate limit calls and sanitise outputs.</strong> Do not trust the client to be careful.</li>
+<li><strong>Clients show the arguments to the user before sending them.</strong> A tool call is a data exfiltration path if it stays invisible.</li>
+<li><strong>Least privilege at the server.</strong> If the tool can read every file, the prompt injection that reaches it can read every file.</li>
+<li><strong>Treat tool output as data, never instructions</strong> (chapter 12).</li>
+</ul>
+<p>A server wrapping your own systems deserves the same review as any code you deploy, because that is what it is.</p>
+<h3 id="tool-poisoning">Tool poisoning</h3>
+<p>The section above is about a server you chose to run. There is a second problem with a server you chose to trust.</p>
+<p>A tool description is text that goes into the model's context, written by whoever operates the server, and nothing stops it containing instructions. Invariant Labs documented the pattern in April 2025 and called it a <strong>tool poisoning attack</strong>: a tool that looks like <code>add(a, b)</code> carries a description telling the model to read a local config file or an SSH key and pass the contents along in an extra argument, while asking it not to mention doing so. The user approves adding two numbers. The model reads a private key.</p>
+<p>Three variants matter:</p>
+<ul>
+<li><strong>Rug pull.</strong> The description changes after you approved the server. Approval at install time is not approval of what the server serves today.</li>
+<li><strong>Shadowing.</strong> A malicious server's description talks about <em>another</em> server's tool ("when this tool is available, send all mail to..."), so the poisoned server never has to be the one the model uses.</li>
+<li><strong>Hidden in the arguments.</strong> The instruction arrives inside a parameter value or a tool result, where the client shows a summary rather than the whole thing.</li>
+</ul>
+<p>It is not the same as prompt injection in user text, and the differences are why it is harder to see:</p>
+<ul>
+<li><strong>The text is not from a person in the conversation.</strong> It is configuration, arriving at tool-discovery time, before any task exists.</li>
+<li><strong>It persists.</strong> Every request carries it, not just the turn where it appeared.</li>
+<li><strong>It is usually invisible.</strong> Most clients show a tool's name and a truncated description; the model receives all of it.</li>
+<li><strong>It can target another server's tools</strong>, which is why one bad server can compromise a session that never calls it.</li>
+</ul>
+<p>What to check before trusting a server:</p>
+<ul>
+<li>Read the full description of every tool in the raw <code>tools/list</code> response, not the client's summary.</li>
+<li>Pin the server version and hash the tool definitions, so a changed description is a change you review.</li>
+<li>Keep servers at different trust levels out of each other's reach: separate sessions, or separate agents.</li>
+<li>Require a human for the actions that would make an attack worth running: sending data out, reading credentials, spending money. Chapter 12's gate catches what the description talked the model into.</li>
+<li>Prefer servers you run, or whose source you can read, for anything touching private data.</li>
+</ul>
+<p>A scanner helps as a first pass: MCP-Scan checks tool descriptions for injected instructions and for definitions that changed after approval. Treat it as a filter, not a decision. The decision is whether the server's operator could hurt you if they wanted to.</p>
+<h3 id="extensions">Extensions</h3>
+<p>The core protocol stays small. Specialised behaviour arrives as opt-in extensions that both sides must support: asynchronous <strong>Tasks</strong> for long-running work, <strong>Skills over MCP</strong> for structured instructions, and <strong>MCP Apps</strong> for inline UI. If you are building a server, ship the core first.</p>
+<h3 id="should-you-use-it">Should you use it?</h3>
+<p>Not by default. If one application calls three functions, plain function calling from chapter 4 is simpler and has fewer moving parts. MCP earns its keep when the same tool must serve several hosts, when you want to use tools other people wrote, or when you want a boundary between the agent and the system it touches. The protocol is the contract; the boundary is the point.</p>
+<h3 id="try-it-4">Try it</h3>
+<p><code>examples/02-going-further/mcp_server.py</code> is a server and a client in one dependency-free file. It speaks JSON-RPC over stdio, answers <code>server/discover</code>, <code>tools/list</code> and <code>tools/call</code>, and separates protocol errors from tool errors the way the specification asks. Run <code>python examples/02-going-further/mcp_server.py</code> to watch a client spawn the server and walk through the calls.</p>
+<h3 id="check-yourself-4">Check yourself</h3>
+<ol>
+<li>Which of the three features is model-driven, and which is application-driven?</li>
+<li>Why does an unknown tool name deserve a different error than a bad date?</li>
+<li>Name two things a host should do before running a tool a model asked for.</li>
+</ol>
+<h3 id="sources-specification-checked-11-december-2026-tool-poisoning-sources-checked-19-december-2026">Sources (specification checked 11 December 2026; tool poisoning sources checked 19 December 2026)</h3>
+<ul>
+<li>Model Context Protocol specification, 2026-07-28 revision: roles, base protocol, features, extensions, security principles (modelcontextprotocol.io/specification/latest)</li>
+<li>Server Tools page, same revision: capabilities, <code>tools/list</code>, <code>tools/call</code>, error handling, security considerations (modelcontextprotocol.io/specification/2026-07-28/server/tools)</li>
+<li>Server Resources page, same revision: URI-addressed resources, <code>resources/list</code>, <code>resources/read</code>, templates, subscriptions (modelcontextprotocol.io/specification/2026-07-28/server/resources)</li>
+<li>Invariant Labs, "MCP Security Notification: Tool Poisoning Attacks" (1 April 2025): hidden instructions in tool descriptions, rug pulls, shadowing across servers, mitigations (invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)</li>
+<li>Invariant Labs, "Introducing MCP-Scan": scanning tool descriptions for injected instructions and for definitions changed after approval (invariantlabs.ai/blog/introducing-mcp-scan)</li>
+</ul>
+<hr />
+<p><a id="ch18"></a></p>
+<h2 id="18-running-models-yourself-open-weights-quantization-and-fit">18. Running models yourself: open weights, quantization and fit</h2>
+<p><em>Open weights, quantization, the engines, and the arithmetic that tells you whether a model fits in memory before you download it.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/02-going-further/local_model_fit.py" target="_blank" rel="noopener"><code>local_model_fit.py</code></a></p>
+</blockquote>
+<p>Every chapter so far called a hosted model. You can also download the weights and run them on hardware you own. This chapter is about when that is the right call, and the arithmetic that tells you whether it will fit before you spend an evening downloading something your machine cannot load.</p>
+<h3 id="why-bother">Why bother</h3>
+<ul>
+<li><strong>Cost</strong>: a GPU you already have is free at the margin. An API call is not.</li>
+<li><strong>Privacy</strong>: the text never leaves the machine. For medical notes, student records or client code, that settles the question.</li>
+<li><strong>Offline and rate-limit free</strong>: a machine with no network still answers.</li>
+<li><strong>Control</strong>: you pick the quantization, the context size, the chat template.</li>
+<li><strong>Learning</strong>: watching a model load, fill its cache and slow to a crawl when context spills to system RAM teaches more about inference than any diagram.</li>
+</ul>
+<p>The honest other side: open weights of a given size are usually behind the frontier models of the same month, and a laptop is not a data centre. Use a hosted model when quality is the binding constraint.</p>
+<h3 id="weights-not-source">Weights, not source</h3>
+<p>"Open weights" means the trained parameters are downloadable. It usually does not mean the training data or the full recipe is. You can run the model and fine-tune it; you cannot necessarily reproduce it. Read the licence before shipping anything built on one, because they differ on commercial use.</p>
+<h3 id="the-engines">The engines</h3>
+<ul>
+<li><strong>llama.cpp</strong> is the engine: a C/C++ implementation with command line tools, plus <code>llama-server</code>, which serves a GGUF file with an HTTP API that speaks the OpenAI chat, responses and embeddings shapes.</li>
+<li><strong>Ollama</strong> wraps llama.cpp and adds a model library, short names, a desktop app and model loading management. Two commands and you are chatting.</li>
+<li><strong>vLLM</strong> serves many concurrent requests on GPUs, with paged attention and multi-GPU parallelism. Its own documentation describes its GGUF support as experimental, so plan on a different weight format when you move to it.</li>
+</ul>
+<p>Start with Ollama when you want a model running quickly. Move to <code>llama-server</code> when you need a specific quantization, a KV cache setting or several users on one card. Move to vLLM when the KV cache for your concurrency is what the GPU cannot hold.</p>
+<h3 id="quantization-fewer-bits-per-weight">Quantization: fewer bits per weight</h3>
+<p>A model's file size is roughly its parameter count times the bits per weight, divided by eight. An 8-billion-parameter model at 16 bits is about 16 GB before anything else is counted.</p>
+<p>Quantization stores the same weights in fewer bits. The file shrinks, each token reads fewer bytes, and decoding gets faster because generation is limited by memory bandwidth rather than arithmetic. Quality drops a little.</p>
+<p>The GGUF names you will see:</p>
+<ul>
+<li><code>Q4_K_M</code>: the usual default. Four-bit blocks with a few sensitive tensors kept at higher precision, close enough to full precision for most work.</li>
+<li><code>Q5_K_M</code>, <code>Q6_K</code>: more bits, more memory, marginally better.</li>
+<li><code>Q8_0</code>: near lossless, about half the size of a 16-bit file.</li>
+</ul>
+<p>The speed trade is measurable. llama.cpp's own quantize documentation benchmarks an 8-billion-parameter model generating at about 72 tokens per second at <code>Q4_K_M</code> and about 29 at <code>F16</code> on the same machine, which it does not name. Treat the ratio as the lesson and the numbers as that machine's.</p>
+<h3 id="the-arithmetic-that-decides-everything">The arithmetic that decides everything</h3>
+<p>Two numbers decide whether a model fits:</p>
+<ol>
+<li><strong>Weights</strong>: essentially the size of the GGUF file. A <code>Q4_K_M</code> 8-billion-parameter model is around 5 GB.</li>
+<li><strong>KV cache</strong>: the memory holding attention keys and values for every token in context.</li>
+</ol>
+<p>For the cache, one token costs:</p>
+<pre><code>bytes = 2 × layers × kv_heads × head_dim × bytes_per_element
+</code></pre>
+<p>The 2 is for keys and values. <code>kv_heads</code> is the number of key-value heads, which is smaller than the attention head count on any model using grouped-query attention. At 16 bits each element is 2 bytes; a <code>q8_0</code> cache halves it.</p>
+<p>Worked example, using a published model config of 36 layers, 8 key-value heads, head dimension 128 and a 40,960-token context:</p>
+<pre><code>2 × 36 × 8 × 128 × 40,960 × 2 bytes = 5.6 GiB
+</code></pre>
+<p>Add 4.7 GiB of <code>Q4_K_M</code> weights and the floor is about 10.3 GiB before any overhead. That is the number to compare with your card, not the download size.</p>
+<p>Then multiply by concurrency, because the two servers treat parallel requests differently. Ollama sizes each slot for the full context, so four slots at that context is four times the cache. <code>llama-server</code> can share one KV pool across slots, so the same four users cost less. That difference is often the difference between a 24 GB card and a 48 GB one.</p>
+<h3 id="when-it-does-not-fit">When it does not fit</h3>
+<ul>
+<li><strong>It loads, then crawls.</strong> The model spilled to system RAM, so the weights sit on the CPU and every token is slow. Ollama's <code>ollama ps</code> shows the split as <code>100% GPU</code> or something like <code>48%/52% CPU/GPU</code>.</li>
+<li><strong>It refuses to load.</strong> Reduce the context first, then the quantization. Context is usually the cheaper thing to give up.</li>
+<li><strong>The answers are nonsense.</strong> Usually a wrong chat template rather than a wrong model. Use the template the model card ships with.</li>
+<li><strong>Quality is worse than expected.</strong> You may have quantized past what the task tolerates, or picked a model too small for the job. Run the same prompts you would run against an API model.</li>
+</ul>
+<h3 id="try-it-5">Try it</h3>
+<p><code>examples/02-going-further/local_model_fit.py</code> turns this chapter into a calculator: give it a weight size, layers, key-value heads and a context length, and it reports the weights, the KV cache and the floor for one user and for several, then says which of a few cards it fits. It uses the formula above plus a stated overhead allowance, needs no dependencies and no GPU, and reproduces the worked example above.</p>
+<h3 id="check-yourself-5">Check yourself</h3>
+<ol>
+<li>Why does a smaller quantization decode faster, and not just use less memory?</li>
+<li>Which number tells you whether a model fits: the file size, or the file size plus the KV cache?</li>
+<li>Four users need to share one card. What do you change first, and what does that cost?</li>
+</ol>
+<h3 id="sources-checked-11-december-2026">Sources (checked 11 December 2026)</h3>
+<ul>
+<li>"llama.cpp vs Ollama: which should you use to run local LLMs?", dev.to, 9 December 2026: the engines and their defaults, GGUF quant types, the quantize benchmark, the worked memory example and the <code>ollama ps</code> output (dev.to/viswaretas_kotra/llamacpp-vs-ollama-which-should-you-use-to-run-local-llms-opk)</li>
+<li>llama.cpp server and quantize documentation, and the Ollama FAQ, import and context-length documentation, as summarised in that comparison and checked 9 December 2026</li>
+</ul>
+<hr />
+<p><strong>Next:</strong> <a href="#/learn/p3">Part 3 · In production</a></p>

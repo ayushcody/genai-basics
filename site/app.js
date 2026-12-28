@@ -1,53 +1,108 @@
 (function(){
 const C=window.COURSE, app=document.getElementById('app');
-const all=C.sections.flatMap(s=>s.lessons);
-const store={get(){try{return JSON.parse(localStorage.getItem('genai-progress')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('genai-progress',JSON.stringify(v))}catch(e){}}};
+const parts=C.parts;
+const all=parts.flatMap(p=>p.chapters.map(c=>Object.assign({},c,{part:p})));
+const byId={};all.forEach(c=>byId[c.id]=c);
 const fmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-const total=all.reduce((a,l)=>a+(l.dur||0),0);
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function progress(){const p=store.get();const n=all.filter(l=>p[l.id]&&p[l.id].done).length;document.getElementById('prog').textContent=n?`${n} of ${all.length} lessons done`:'';return n}
+const totalVideo=all.reduce((a,c)=>a+(c.dur||0),0);
+const videoCount=all.filter(c=>c.video).length;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(){try{return JSON.parse(localStorage.getItem('genai-progress')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('genai-progress',JSON.stringify(v))}catch(e){}}};
+const watched=id=>{const st=store.get();return !!(st[id]&&st[id].done)};
+const partDone=p=>{const st=store.get();if(st[p.id]&&st[p.id].done)return true;const v=p.chapters.filter(c=>c.video);return v.length>0&&v.every(c=>watched(c.id))};
+const doneParts=()=>parts.filter(partDone).length;
+const mins=p=>Math.round(p.chapters.filter(c=>c.video).reduce((a,c)=>a+c.dur,0)/60);
+function progress(){const el=document.getElementById('prog');if(el)el.textContent=doneParts()?doneParts()+' of '+parts.length+' parts done':''}
+function bar(){const el=document.getElementById('bar');if(el)el.style.width=(doneParts()/parts.length*100)+'%'}
+
 function landing(){
-  document.title='GenAI Basics, a video course';
-  const p=store.get();const resume=all.find(l=>!(p[l.id]&&p[l.id].done))||all[0];const started=Object.keys(p).length>0;
+  document.title='GenAI Basics, five parts, 43 chapters';
+  const next=parts.find(p=>!partDone(p))||parts[0];
   app.innerHTML=`<section class="hero"><div class="wrap"><div>
-   <div class="kicker">Free video course</div><h1>${esc(C.title)}</h1><p>${esc(C.subtitle)}</p>
-   <div class="meta"><span>${all.filter(l=>l.src).length} video lessons</span><span>${Math.round(total/60)} min of video</span><span>By ${esc(C.author)}</span><span>Beginner friendly</span></div>
-   <a class="btn" href="#/learn/${resume.id}">${started?'Continue learning':'Start learning'}</a></div>
-   <div class="preview" onclick="location.hash='#/learn/${all[0].id}'"><video muted preload="metadata" playsinline src="${all[0].src}#t=6" style="width:100%;height:100%;object-fit:cover;display:block"></video><div class="play"><div class="playc"></div></div></div></div></section>
+   <div class="kicker">Free course</div><h1>${esc(C.title)}</h1><p>${esc(C.subtitle)}</p>
+   <div class="meta"><span>${parts.length} parts</span><span>${all.length} chapters</span><span>${videoCount} videos, ${Math.round(totalVideo/60)} min</span><span>By ${esc(C.author)}</span></div>
+   <a class="btn" href="#/learn/${next.id}">${doneParts()?'Continue with':'Start with'} part ${next.n}</a></div>
+   <div class="preview" onclick="location.hash='#/learn/${parts[0].id}'"><video muted preload="metadata" playsinline src="${all[0].video}#t=6" style="width:100%;height:100%;object-fit:cover;display:block"></video><div class="play"><div class="playc"></div></div></div></div></section>
   <section class="sec"><div class="wrap"><div class="card"><h2>What you'll learn</h2><ul class="outs">${C.outcomes.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div></div></section>
-  <section class="sec curr"><div class="wrap"><h2>Course content</h2><div style="color:var(--mut);margin:-8px 0 14px">${C.sections.length} sections · ${all.length} lessons · ${Math.round(total/60)} min</div>
-  ${C.sections.map(s=>`<div class="s"><div class="sh"><span>${esc(s.title)}</span><span class="d">${s.lessons.length} lessons</span></div>${s.lessons.map(l=>`<a class="l" href="#/learn/${l.id}"><span class="num">${l.n}</span><span class="t">${esc(l.title)}</span><span class="d">${l.dur?fmt(l.dur):'read'}</span></a>`).join('')}</div>`).join('')}</div></section>
-  <section class="sec"><div class="wrap"><div class="card"><h2>About this course</h2><p style="color:#cfd3dc;margin:0">Each video explains one chapter of the open <a href="${C.repo}" target="_blank" rel="noopener">genai-basics guide</a> with short 3D animations and narration. The written chapters and runnable Python examples are in the same repository, so you can read, then watch, then try the code.</p></div></div></section>`;
+  <section class="sec curr"><div class="wrap"><h2>Course content</h2><div style="color:var(--mut);margin:-8px 0 14px">Five documents, ${all.length} chapters, ${videoCount} video lessons</div>
+  ${parts.map(p=>`<a class="l big" href="#/learn/${p.id}"><span class="num">${p.n}</span><span class="t"><b>${esc(p.title)}</b><div class="dd">${esc(p.blurb)}</div></span><span class="d">${p.chapters.length} chapters${mins(p)?' · '+mins(p)+' min video':''}</span></a>`).join('')}</div></section>
+  <section class="sec"><div class="wrap"><div class="card"><h2>About this course</h2><p style="color:#cfd3dc;margin:0">The guide is five documents, one per part, and every chapter keeps its number, so chapter 20 is still chapter 20. Chapters 1 to 16 each have a short narrated video; every chapter has runnable Python in the same repository, so you can read, watch, then try the code.</p></div></div></section>`;
   progress();
 }
-function learn(id){
-  const i=Math.max(0,all.findIndex(l=>l.id===id)),l=all[i];const p=store.get();
-  document.title=`${l.title} | GenAI Basics`;
-  const stage=l.src?`<div class="vwrap"><video id="v" controls playsinline preload="metadata" src="${l.src}#t=0.5"></video></div>`:`<div class="vwrap"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:100%;padding:24px;text-align:center;color:var(--mut)"><p style="margin:0">This chapter is written only for now. There is no video yet.</p><a class="btn" href="${C.repo}/blob/main/docs/${l.doc}" target="_blank" rel="noopener">Read chapter ${l.n} on GitHub</a></div></div>`;
-  app.innerHTML=`<div class="learn"><div class="stage">${stage}
-  <div class="below"><h2>${l.n}. ${esc(l.title)}</h2><div style="color:var(--mut);font-size:13px">${l.dur?fmt(l.dur):'Written chapter'} · ${esc(C.sections.find(s=>s.lessons.includes(l)).title)}</div>
-  <div class="nav">${i>0?`<a class="btn ghost" href="#/learn/${all[i-1].id}">← Previous</a>`:''}${i<all.length-1?`<a class="btn" href="#/learn/${all[i+1].id}">Next lesson →</a>`:''}</div>
-  <div class="tabs"><button class="on" data-t="o">Overview</button><button data-t="n">Chapter notes</button><button data-t="a">About</button></div>
-  <div class="pane" id="pane"></div></div></div>
-  <aside class="side"><h3>Course content</h3><div class="sbar"><i id="bar"></i></div>
-  ${C.sections.map((s,si)=>`<div class="sside">Section ${si+1}: ${esc(s.title)}</div>${s.lessons.map(x=>`<a class="item ${x.id===l.id?'on':''} ${p[x.id]&&p[x.id].done?'done':''}" href="#/learn/${x.id}"><span class="chk"></span><span><div class="tt">${x.n}. ${esc(x.title)}</div><div class="dd">${x.dur?'▶ '+fmt(x.dur):'read'}</div></span></a>`).join('')}`).join('')}</aside></div>`;
-  const tip=l.src?`<p style="color:var(--mut)">Tip: pause and replay scenes, and use the speed control (gear icon) if you want to go faster.</p>`:'';
-  const panes={o:`<p>${esc(l.about)}</p>${tip}`,
-   n:`<p>Read the full written chapter for this lesson, with examples and "check yourself" questions.</p><p><a class="btn" href="${C.repo}/blob/main/docs/${l.doc}" target="_blank" rel="noopener">Open chapter ${l.n} on GitHub</a></p>`,
-   a:`<p>${esc(C.subtitle)}</p><p>Created by ${esc(C.author)}. Source: <a href="${C.repo}" target="_blank" rel="noopener">${C.repo.replace('https://','')}</a></p>`};
-  const pane=document.getElementById('pane');pane.innerHTML=panes.o;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');pane.innerHTML=panes[b.dataset.t]});
+
+function learn(pid,chid){
+  const part=parts.find(p=>p.id===pid)||parts[0];
+  const cur=(chid&&byId[chid]&&byId[chid].part===part)?byId[chid]:(part.chapters.find(c=>c.video)||part.chapters[0]);
+  document.title=`Part ${part.n}: ${part.title} | GenAI Basics`;
+  const idx=part.chapters.indexOf(cur);
+  const prev=part.chapters[idx-1], next=part.chapters[idx+1];
+  const hasVideo=part.chapters.some(c=>c.video);
+  const stage=!hasVideo?'':cur.video
+    ?`<div class="vwrap"><video id="v" controls playsinline preload="metadata" src="${cur.video}"></video></div>`
+    :`<div class="vwrap"><div class="written"><p><b>Chapter ${cur.n} is written only.</b> The other chapters in this part have a video; this one does not.</p><a class="btn" href="${C.repo}/blob/main/docs/${part.doc}#${cur.id}" target="_blank" rel="noopener">Open chapter ${cur.n} on GitHub</a></div></div>`;
+  app.innerHTML=`<div class="learn">
+   <aside class="side"><h3>Course content</h3><div class="sbar"><i id="bar"></i></div>
+    ${parts.map(p=>`<a class="pitem ${p.id===part.id?'on':''}" href="#/learn/${p.id}"><span class="pn">${p.n}</span>${esc(p.title)}<span class="pd">${p.chapters.length}</span></a>
+      ${p.id===part.id?p.chapters.map(c=>`<a class="item ${c.id===cur.id?'on':''} ${watched(c.id)?'done':''}" href="#/learn/${p.id}/${c.id}"><span class="chk"></span><span><div class="tt">${c.n}. ${esc(c.title)}</div><div class="dd">${c.video?'▶ '+fmt(c.dur):'read'}</div></span></a>`).join(''):''}`).join('')}
+   </aside>
+   <div class="stage">${stage}
+    <div class="below">
+     <div class="crumb">Part ${part.n} · ${esc(part.title)}${cur.video?' · chapter '+cur.n:''}</div>
+     <h2>${cur.video?cur.n+'. '+esc(cur.title):'Part '+part.n+': '+esc(part.title)}</h2>
+     <div class="sub">${part.chapters.length} chapters${mins(part)?' · '+mins(part)+' min of video':''} · <a href="${C.repo}/blob/main/docs/${part.doc}" target="_blank" rel="noopener">document on GitHub</a></div>
+     <div class="nav">${prev?`<a class="btn ghost" href="#/learn/${part.id}/${prev.id}">← ${prev.n}. ${esc(prev.title)}</a>`:''}${next?`<a class="btn ghost" href="#/learn/${part.id}/${next.id}">${next.n}. ${esc(next.title)} →</a>`:''}<button class="btn ghost" id="mark">${partDone(part)?'Done ✓':'Mark this part as done'}</button></div>
+     <div class="tabs"><button class="on" data-t="read">Read part ${part.n}</button><button data-t="ch">Chapters</button><button data-t="a">About</button></div>
+     <div class="pane" id="pane"></div>
+    </div></div></div>`;
+
+  const pane=document.getElementById('pane');
+  let doc=null;
+  const chapterList=part.chapters.map(c=>`<a class="crow" href="#/learn/${part.id}/${c.id}"><span class="cn">${c.n}</span><span><b>${esc(c.title)}</b><div class="dd">${esc(c.dek)}</div></span><span class="cd">${c.video?fmt(c.dur):'read'}</span></a>`).join('');
+  const panes={ch:`<div class="chlist">${chapterList}</div>`,
+   a:`<p>${esc(C.subtitle)}</p><p>This part is one document: <a href="${C.repo}/blob/main/docs/${part.doc}" target="_blank" rel="noopener">docs/${part.doc}</a>, chapters ${part.chapters[0].n} to ${part.chapters[part.chapters.length-1].n}. Every chapter keeps its anchor, so <code>${part.doc}#${part.chapters[0].id}</code> lands on chapter ${part.chapters[0].n}.</p><p>Created by ${esc(C.author)}. Source: <a href="${C.repo}" target="_blank" rel="noopener">${C.repo.replace('https://','')}</a></p>`};
+  function paintDoc(){
+    pane.innerHTML='<div class="md">'+doc+'</div>';
+    pane.querySelectorAll('a[data-video]').forEach(a=>a.onclick=e=>{e.preventDefault();const c=byId[a.dataset.video];if(c)location.hash='#/learn/'+c.part.id+'/'+c.id});
+    pane.querySelectorAll('a[href^="#ch"]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+    if(chid){const el=document.getElementById(chid);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),30)}
+  }
+  function show(t){
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+    const st=document.querySelector('.stage');if(st)st.classList.toggle('reading',t==='read');
+    if(t==='read'){
+      if(doc){paintDoc();return}
+      pane.innerHTML='<p class="loading">Loading part '+part.n+'…</p>';
+      fetch('/site/lessons/'+part.id+'.html').then(r=>r.ok?r.text():Promise.reject()).then(h=>{doc=h;paintDoc()})
+        .catch(()=>{pane.innerHTML='<p>Could not load the text here. <a href="'+C.repo+'/blob/main/docs/'+part.doc+'" target="_blank" rel="noopener">Read part '+part.n+' on GitHub</a>.</p>'});
+    } else pane.innerHTML=panes[t];
+  }
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  show('read');
+
+  document.getElementById('mark').onclick=()=>{const st=store.get();st[part.id]={done:!partDone(part)};store.set(st);document.getElementById('mark').textContent=partDone(part)?'Done ✓':'Mark this part as done';progress();bar()};
+
   const v=document.getElementById('v');
   if(v){
-  if(p[l.id]&&p[l.id].t&&!p[l.id].done)v.addEventListener('loadedmetadata',()=>{v.currentTime=p[l.id].t},{once:true});
-  let last=0;
-  v.addEventListener('timeupdate',()=>{const n=Date.now();if(n-last<2000)return;last=n;const q=store.get();q[l.id]=Object.assign(q[l.id]||{},{t:v.currentTime});store.set(q)});
-  v.addEventListener('ended',()=>{const q=store.get();q[l.id]={done:true,t:0};store.set(q);progress();const it=document.querySelectorAll('.item')[i];it.classList.add('done');bar();if(i<all.length-1)location.hash='#/learn/'+all[i+1].id+'?auto=1'});
-  if(/auto=1/.test(location.hash))v.play().catch(()=>{});
+    if(watched(cur.id))v.addEventListener('loadedmetadata',()=>{v.currentTime=0},{once:true});
+    v.addEventListener('ended',()=>{
+      const st=store.get();st[cur.id]={done:true};store.set(st);progress();
+      const nx=part.chapters[part.chapters.indexOf(cur)+1];
+      if(nx)location.hash='#/learn/'+part.id+'/'+nx.id+'?auto=1';
+      else{const np=parts[parts.indexOf(part)+1];if(np)location.hash='#/learn/'+np.id+'?auto=1'}
+    });
+    if(/auto=1/.test(location.hash))v.play().catch(()=>{});
   }
-  function bar(){const q=store.get();document.getElementById('bar').style.width=(all.filter(x=>q[x.id]&&q[x.id].done).length/all.length*100)+'%'}bar();progress();
-  document.querySelector('.item.on').scrollIntoView({block:'nearest'});window.scrollTo(0,0);
+  bar();progress();
+  const on=document.querySelector('.side .item.on');if(on)on.scrollIntoView({block:'nearest'});
+  if(!chid)window.scrollTo(0,0);
 }
-function route(){const m=location.hash.match(/^#\/learn\/(ch\d+)/);m?learn(m[1]):landing()}
+
+function route(){
+  let m=location.hash.match(/^#\/learn\/(p\d)(?:\/(ch\d+))?/);
+  if(m)return learn(m[1],m[2]);
+  m=location.hash.match(/^#\/learn\/(ch\d+)/);          // old per-chapter links
+  if(m&&byId[m[1]]){location.replace('#/learn/'+byId[m[1]].part.id+'/'+m[1]);return}
+  landing();
+}
 addEventListener('hashchange',route);route();
 })();

@@ -1,0 +1,576 @@
+<!-- generated from docs/01-foundations.md by site/build_lessons.py; do not edit -->
+<h1 id="part-1--foundations">Part 1 · Foundations</h1>
+<p>The seven chapters here build the mental model everything else rests on: how a model turns tokens into text, how to ask it for what you want, how to ground it in your own documents, how to give it tools, how to tell whether the result is any good, and when fine-tuning is the right answer instead of prompting. Read them in order the first time; each one leans on the one before. Chapter 7 is the glossary you will come back to.</p>
+<p><strong>7 chapters, each with a video (13 min of video) · code in <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/" target="_blank" rel="noopener"><code>examples/01-foundations/</code></a></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chapter</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#ch01">Foundations: what Generative AI is and how LLMs work</a></td>
+<td><a href="#" data-video="ch01">2:04</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#ch02">Prompt engineering: getting useful output reliably</a></td>
+<td><a href="#" data-video="ch02">1:24</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#ch03">RAG: connecting models to your own data</a></td>
+<td><a href="#" data-video="ch03">2:11</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#ch04">Agents and tools: from chatbot to system</a></td>
+<td><a href="#" data-video="ch04">2:00</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#ch05">Evaluation and safety: knowing whether it works</a></td>
+<td><a href="#" data-video="ch05">1:30</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#ch06">Fine-tuning: teaching the model new behavior</a></td>
+<td><a href="#" data-video="ch06">1:39</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#ch07">Glossary and further resources</a></td>
+<td><a href="#" data-video="ch07">1:44</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="ch01"></a></p>
+<h2 id="1-foundations-what-generative-ai-is-and-how-llms-work">1. Foundations: what Generative AI is and how LLMs work</h2>
+<p><em>Generative vs. predictive models, how an LLM generates text, tokens and context windows, temperature, and embeddings as numbers.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch01">chapter 1, 2:04</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch01">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/basic_chat.py" target="_blank" rel="noopener"><code>basic_chat.py</code></a></p>
+</blockquote>
+<h3 id="generative-vs-predictive-models">Generative vs. predictive models</h3>
+<p>Traditional machine learning models mostly <em>predict</em>: they take an input and return a label, a number, or a score. Spam filters, recommenders, and fraud detectors work this way.</p>
+<p>Generative models <em>produce</em> new content: text, images, audio, video, or code. A large language model (LLM) is a generative model trained on text. Products like ChatGPT, Gemini, and Claude are applications built on LLMs (the GPT, Gemini, and Claude model families); Llama, Mistral, and Gemma are open-weight model families you can run yourself.</p>
+<p>The key shift: one generative model can do many tasks (summarize, translate, write code, answer questions) without being trained separately for each one. You steer it with instructions instead of retraining it.</p>
+<h3 id="how-an-llm-generates-text">How an LLM generates text</h3>
+<p>A text-generating LLM is autoregressive: given some text, it predicts the next token, and everything else comes from repeating that step.</p>
+<ol>
+<li>Your input is split into <strong>tokens</strong>, small chunks of text. In English, one token is roughly 4 characters or three quarters of a word. "Unbelievable" might be three tokens.</li>
+<li>The model assigns a probability to every possible next token.</li>
+<li>One token is sampled from those probabilities and appended.</li>
+<li>The new text becomes the input, and the loop repeats until the model produces a stop token or hits a limit.</li>
+</ol>
+<p>That is the whole mechanism. There is no database lookup and no fact store inside the model. This explains both the power and the main weakness of LLMs: they produce <em>plausible</em> text, and plausible text is not guaranteed to be true. A wrong answer stated fluently is a <strong>hallucination</strong>.</p>
+<h3 id="tokens-context-windows-and-cost">Tokens, context windows, and cost</h3>
+<ul>
+<li><strong>Token limits.</strong> Every model has a <strong>context window</strong>: the maximum number of tokens it can consider at once (your input plus its output). Modern models range from thousands to over a million tokens.</li>
+<li><strong>Pricing.</strong> APIs charge per token, usually with different rates for input and output. Long prompts and long answers both cost money.</li>
+<li><strong>Truncation.</strong> If a conversation exceeds the context window, the oldest content must be dropped, summarized, or retrieved on demand (see the RAG chapter).</li>
+</ul>
+<h3 id="temperature-and-sampling">Temperature and sampling</h3>
+<p>When the model picks the next token, it does not have to pick the most likely one. <strong>Temperature</strong> controls how adventurous the sampling is:</p>
+<ul>
+<li>Low temperature (close to 0): sampling concentrates on the most likely tokens, so output tends to be more predictable. It does not make answers more factual, and exact repeatability is not guaranteed.</li>
+<li>High temperature (close to 1 or above): flatter probabilities, more variety and surprise.</li>
+</ul>
+<p>Not every model accepts a temperature setting; check the model's docs before relying on it. Related settings like <strong>top-p</strong> (nucleus sampling) restrict sampling to the smallest set of tokens whose combined probability reaches p. In practice, avoid tuning temperature and top-p at the same time.</p>
+<h3 id="what-the-model-knows">What the model knows</h3>
+<p>An LLM's training happens in stages:</p>
+<ol>
+<li><strong>Pretraining.</strong> Next-token prediction over a huge text corpus. This is where language ability and general knowledge come from. It is also where the <strong>knowledge cutoff</strong> comes from: the model cannot be relied on for events after its training data ends, even if later fine-tuning added scattered newer facts.</li>
+<li><strong>Instruction tuning / fine-tuning.</strong> Extra training on instruction-and-answer examples so the model follows requests instead of just continuing text.</li>
+<li><strong>Preference tuning (e.g. RLHF).</strong> Training on human preference rankings so answers are more helpful and safer.</li>
+</ol>
+<p>Consequences to remember:</p>
+<ul>
+<li>The model does not know today's date, your files, or your company data unless you put that information in the prompt.</li>
+<li><strong>Fine-tuning</strong> (extra training on your examples) changes style and behavior. It is a slow, expensive way to add facts; RAG is usually the better tool for facts.</li>
+</ul>
+<h3 id="embeddings-text-as-numbers">Embeddings: text as numbers</h3>
+<p>An <strong>embedding</strong> is a vector (a list of numbers) that represents a piece of text. Texts with similar meaning get similar vectors, so you can measure semantic similarity with simple math (cosine similarity) instead of keyword matching.</p>
+<p>Embeddings power:</p>
+<ul>
+<li>Semantic search ("find documents about X" even when they use different words)</li>
+<li>Retrieval for RAG (chapter 3)</li>
+<li>Clustering, deduplication, and recommendation</li>
+</ul>
+<p>Embedding models are separate from generation models: you send text in, you get a vector out, and you store vectors in a vector database.</p>
+<h3 id="key-terms">Key terms</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token</td>
+<td>Small chunk of text the model reads and writes</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>Maximum tokens the model can consider at once</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>Controls randomness of token sampling</td>
+</tr>
+<tr>
+<td>Hallucination</td>
+<td>Fluent, confident, wrong output</td>
+</tr>
+<tr>
+<td>Knowledge cutoff</td>
+<td>End date of the model's training data</td>
+</tr>
+<tr>
+<td>Fine-tuning</td>
+<td>Extra training on your examples to change behavior</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>Vector representation of text for similarity</td>
+</tr>
+<tr>
+<td>Inference</td>
+<td>Running the model to get output (as opposed to training)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="common-mistakes">Common mistakes</h3>
+<ul>
+<li>Treating the model as a search engine that knows current facts. It does not; give it the facts or use RAG.</li>
+<li>Assuming a confident tone means correctness. Confidence is style, not evidence.</li>
+<li>Ignoring token limits until long documents silently truncate.</li>
+</ul>
+<hr />
+<p><a id="ch02"></a></p>
+<h2 id="2-prompt-engineering-getting-useful-output-reliably">2. Prompt engineering: getting useful output reliably</h2>
+<p><em>The anatomy of a good prompt, core techniques, a before-and-after example, and an iteration loop that works.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch02">chapter 2, 1:24</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch02">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/basic_chat.py" target="_blank" rel="noopener"><code>basic_chat.py</code></a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/structured_output.py" target="_blank" rel="noopener"><code>structured_output.py</code></a></p>
+</blockquote>
+<p>A prompt is the entire input you give the model. Prompt engineering is structuring that input so the model does what you want the first time, more often. It is the cheapest lever you have: no training, no infrastructure, just better instructions.</p>
+<h3 id="anatomy-of-a-good-prompt">Anatomy of a good prompt</h3>
+<p>Most useful prompts have some of these parts:</p>
+<ol>
+<li><strong>System instructions</strong>: the role, rules, and constraints that apply to every reply ("You are a careful assistant. Answer only from the provided document. If the answer is not in the document, say so.")</li>
+<li><strong>Context</strong>: the data the model needs (a document, a user profile, retrieved chunks)</li>
+<li><strong>Task</strong>: the specific thing to do, stated as a verb ("Summarize in three bullet points")</li>
+<li><strong>Format</strong>: the shape of the output ("Return JSON with keys <code>name</code>, <code>date</code>, <code>amount</code>")</li>
+<li><strong>Examples</strong>: one or more input-output pairs showing exactly what you want</li>
+</ol>
+<p>You rarely need all five, but a vague task with no format often produces bad output.</p>
+<h3 id="core-techniques">Core techniques</h3>
+<h4 id="zero-shot-vs-few-shot">Zero-shot vs. few-shot</h4>
+<ul>
+<li><strong>Zero-shot</strong>: you ask directly, no examples. Works well for common tasks on capable models.</li>
+<li><strong>Few-shot</strong>: you include examples of input and desired output. Use it when the output style or format is unusual, or when zero-shot results drift.</li>
+</ul>
+<h4 id="delimiters-and-structure">Delimiters and structure</h4>
+<p>Wrap variable content in clear markers so the model can tell instructions from data:</p>
+<pre><code>Summarize the article below in 2 sentences.
+
+&lt;article&gt;
+...text here...
+&lt;/article&gt;
+</code></pre>
+<p>This reduces confusion between your instructions and the data, but delimiters are not a security boundary: a determined injection can still override them. Chapter 5 covers stronger defenses.</p>
+<h4 id="ask-for-reasoning-before-the-answer">Ask for reasoning before the answer</h4>
+<p>For multi-step problems, one option is asking the model to reason step by step before giving a final answer (chain-of-thought prompting, Wei et al. 2022). Whether it helps depends on the task and the model: many current models reason internally or offer a reasoning mode, where explicit step-by-step instructions add little. Treat it as an experiment, not a rule: try it on your own task and model, and keep it only if your tests show it helps. You can also ask for a short rationale field before the final field in structured output, which gives the model room to "think" while keeping the output parseable.</p>
+<h4 id="structured-output">Structured output</h4>
+<p>For anything consumed by code, request strict JSON and validate it in your program. Many APIs offer a JSON mode or schema enforcement. Never parse free text with regex when you could have asked for JSON.</p>
+<h3 id="a-before-and-after-example">A before-and-after example</h3>
+<p>Vague:</p>
+<blockquote>
+<p>Tell me about this error.</p>
+</blockquote>
+<p>Better:</p>
+<blockquote>
+<p>You are a Python debugging assistant. The traceback below comes from a Flask app running Python 3.11.</p>
+<ol>
+<li>State the root cause in one sentence.</li>
+<li>Show the minimal fix as a code block.</li>
+<li>Name one way to prevent it.</li>
+</ol>
+<p><traceback>
+...
+</traceback></p>
+</blockquote>
+<p>The second version fixes the role, the context, the task, and the format, so the output is predictable enough to use.</p>
+<h3 id="an-iteration-loop-that-works">An iteration loop that works</h3>
+<ol>
+<li>Write the simplest prompt that could work.</li>
+<li>Run it on 3 to 5 realistic inputs, including one awkward one.</li>
+<li>Find the failure pattern (wrong format, missed instruction, invented facts).</li>
+<li>Fix exactly that: add a constraint, an example, or a format requirement.</li>
+<li>Repeat. Keep the prompt versions so you can compare.</li>
+</ol>
+<p>Treat prompts like code: version them, test them, and review changes. Chapter 5 covers how to test prompts systematically.</p>
+<h3 id="common-failure-modes">Common failure modes</h3>
+<ul>
+<li><strong>Vague task</strong>: "make this better" gives unpredictable results. Name the improvement.</li>
+<li><strong>Missing context</strong>: the model cannot read your files, your ticket system, or your mind. Paste the relevant data in.</li>
+<li><strong>No output format</strong>: you get prose when you needed a table or JSON.</li>
+<li><strong>Overstuffed prompt</strong>: pages of irrelevant text bury the instruction. Keep context focused; retrieve only what matters (RAG, next chapter).</li>
+<li><strong>Fighting the model with negatives</strong>: "do not use jargon" works worse than showing the plain style you want in an example.</li>
+</ul>
+<hr />
+<p><a id="ch03"></a></p>
+<h2 id="3-rag-connecting-models-to-your-own-data">3. RAG: connecting models to your own data</h2>
+<p><em>The retrieval pipeline, why chunking matters, retrieval quality knobs, failure modes, and RAG vs. fine-tuning.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch03">chapter 3, 2:11</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch03">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/simple_rag.py" target="_blank" rel="noopener"><code>simple_rag.py</code></a></p>
+</blockquote>
+<h3 id="the-problem-rag-solves">The problem RAG solves</h3>
+<p>An LLM only knows its training data. It does not know your company wiki, your college notes, or last week's policy update, and it will confidently invent answers about them. Retraining is slow and expensive.</p>
+<p><strong>Retrieval-Augmented Generation (RAG)</strong> fixes this at inference time: find the relevant pieces of your data, put them into the prompt, and ask the model to answer from them. The model stays the same; you change what it sees.</p>
+<h3 id="the-pipeline">The pipeline</h3>
+<pre><code>Documents -&gt; chunk -&gt; embed -&gt; store in vector DB
+Question  -&gt; embed -&gt; search vector DB -&gt; top-k chunks
+Chunks + question -&gt; prompt -&gt; LLM -&gt; grounded answer
+</code></pre>
+<ol>
+<li><strong>Ingest.</strong> Collect source documents (PDFs, web pages, notes, tickets).</li>
+<li><strong>Chunk.</strong> Split them into passages small enough to embed and quote, typically a few hundred tokens, often with some overlap so ideas are not cut in half.</li>
+<li><strong>Embed.</strong> Run each chunk through an embedding model to get a vector.</li>
+<li><strong>Store.</strong> Save vectors plus the original text and metadata (source, page, date) in a vector database: FAISS or pgvector for libraries you run yourself, Chroma (open source: run it locally, self-host it, or use its cloud service), or managed services like Pinecone and Weaviate Cloud.</li>
+<li><strong>Retrieve.</strong> Embed the user's question and find the top-k most similar chunks.</li>
+<li><strong>Augment.</strong> Insert the chunks into the prompt with an instruction like "Answer using only the context below."</li>
+<li><strong>Generate.</strong> The model writes an answer grounded in the retrieved text.</li>
+</ol>
+<h3 id="chunking-matters-more-than-you-think">Chunking matters more than you think</h3>
+<p>Retrieval quality is mostly decided before the question is ever asked.</p>
+<ul>
+<li>Too large: chunks dilute the relevant sentence with noise and waste context.</li>
+<li>Too small: chunks lose the surrounding meaning and retrieve out of context.</li>
+<li>Structure-aware splitting (by heading, section, or paragraph) beats splitting every N characters.</li>
+<li>Keep metadata with every chunk so answers can cite sources and stale documents can be filtered out.</li>
+</ul>
+<h3 id="retrieval-quality-knobs">Retrieval quality knobs</h3>
+<ul>
+<li><strong>Top-k</strong>: how many chunks to retrieve. More chunks give coverage but add noise and cost. Start with 3 to 5.</li>
+<li><strong>Hybrid search</strong>: combine vector similarity with keyword (BM25) search; vectors miss exact terms like part numbers and names.</li>
+<li><strong>Reranking</strong>: after an initial retrieval, a second model reorders the candidates by relevance. Cheap accuracy gain.</li>
+<li><strong>Query rewriting</strong>: rephrase the user's question into a better search query before embedding it, especially for follow-up questions that refer to earlier conversation.</li>
+</ul>
+<h3 id="failure-modes">Failure modes</h3>
+<ul>
+<li><strong>Nothing relevant retrieved</strong>: the model either hallucinates or should say "I do not know." Instruct it explicitly to admit missing context.</li>
+<li><strong>Wrong chunks retrieved</strong>: embedding similarity is not relevance. Check retrieval separately from generation (see chapter 5).</li>
+<li><strong>Context stuffing</strong>: dumping 20 chunks into the prompt buries the answer. Retrieve less, rerank, and trim.</li>
+<li><strong>Stale data</strong>: retrieval happily returns outdated documents. Track document dates and re-embed on changes.</li>
+</ul>
+<h3 id="rag-vs-fine-tuning">RAG vs. fine-tuning</h3>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Better tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add or update facts and knowledge</td>
+<td>RAG</td>
+</tr>
+<tr>
+<td>Give access to private or current data</td>
+<td>RAG</td>
+</tr>
+<tr>
+<td>Change style, tone, or output format</td>
+<td>Fine-tuning</td>
+</tr>
+<tr>
+<td>Teach a specialized vocabulary or task pattern</td>
+<td>Fine-tuning</td>
+</tr>
+<tr>
+<td>Cite sources in answers</td>
+<td>RAG</td>
+</tr>
+</tbody>
+</table>
+<p>Many production systems use both: fine-tune for behavior, RAG for knowledge.</p>
+<h3 id="try-it">Try it</h3>
+<p><a href="../../examples/01-foundations/simple_rag.py">examples/01-foundations/simple_rag.py</a> implements this whole pipeline in about 60 lines with no vector database, so you can see every step.</p>
+<hr />
+<p><a id="ch04"></a></p>
+<h2 id="4-agents-and-tools-from-chatbot-to-system">4. Agents and tools: from chatbot to system</h2>
+<p><em>From chatbot to system: the agent loop, function calling, why agents fail, guardrails and multi-agent setups.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch04">chapter 4, 2:00</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch04">on the course site</a> · <strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/01-foundations/tool_agent.py" target="_blank" rel="noopener"><code>tool_agent.py</code></a></p>
+</blockquote>
+<h3 id="from-answering-to-doing">From answering to doing</h3>
+<p>A chatbot answers. An <strong>agent</strong> acts: it can call tools, look things up, write to systems, and chain several steps toward a goal. "Book the cheapest flight tomorrow morning and add it to my calendar" needs search, comparison, a booking action, and a calendar write. No single prompt does that; a loop does.</p>
+<h3 id="the-agent-loop">The agent loop</h3>
+<p>The core pattern is a cycle:</p>
+<ol>
+<li><strong>Think</strong>: the model decides what to do next, given the goal and what it knows.</li>
+<li><strong>Act</strong>: it calls a tool (search, database, API, calculator, email).</li>
+<li><strong>Observe</strong>: the tool result comes back into the context.</li>
+<li>Repeat until the goal is done or the model gives up.</li>
+</ol>
+<p>This is often called the ReAct pattern (reason + act). The model never executes anything itself; your code runs the tools and feeds results back.</p>
+<h3 id="function-calling">Function calling</h3>
+<p>Modern APIs support <strong>function calling</strong> (tool use): you describe available functions with names, descriptions, and JSON schemas for their arguments. The model replies with a structured request like <code>{"name": "search_flights", "arguments": {"date": "2026-11-17"}}</code> instead of free text. Your code validates and executes it, then returns the result.</p>
+<p>Write tool descriptions the way you would write API docs for a new teammate: what it does, when to use it, what each argument means, and what it returns. When tool use misbehaves, vague descriptions are one of the first things to check.</p>
+<h3 id="what-makes-agents-fail">What makes agents fail</h3>
+<ul>
+<li><strong>Ambiguous stopping</strong>: without a clear definition of "done", agents loop or stop early.</li>
+<li><strong>Tool errors swallowed</strong>: if a tool fails and the agent is not told clearly, it hallucinates success.</li>
+<li><strong>Compounding errors</strong>: each step is mostly right, and ten steps later the result is wrong. Validate intermediate state, not just the final output.</li>
+<li><strong>Too many tools</strong>: twenty overlapping tools confuse selection. Start with a few well-described ones.</li>
+</ul>
+<h3 id="guardrails-are-not-optional">Guardrails are not optional</h3>
+<p>An agent can take real actions, so scope its power:</p>
+<ul>
+<li>Give each tool the minimum access it needs (read-only where possible).</li>
+<li>Validate every argument the model produces against your own rules, not just the JSON schema.</li>
+<li>Require human approval for irreversible or expensive actions: payments, deletions, sending messages.</li>
+<li>Log every tool call with inputs and outputs so you can replay and debug runs. Redact secrets and personal data and restrict access to the logs, because tool payloads can carry sensitive data.</li>
+<li>Set hard limits: maximum steps, maximum cost, timeouts.</li>
+</ul>
+<h3 id="multi-agent-setups">Multi-agent setups</h3>
+<p>Complex systems sometimes split work across specialized agents (a planner, a researcher, a writer, a reviewer) that pass results between them. This can help when one context window or one role gets overloaded, but it adds coordination overhead and new failure modes. Start with one agent and a few tools; add agents only when a single loop clearly cannot carry the task.</p>
+<h3 id="frameworks">Frameworks</h3>
+<p>You can write the loop yourself in a hundred lines, and doing so once is the best way to understand it. Frameworks add structure when you need it: LangChain and LlamaIndex for orchestration and retrieval, the OpenAI Agents SDK and Google's Agent Development Kit (ADK) for tool-calling agent loops. Judge any framework by whether you can still see and control the underlying loop.</p>
+<hr />
+<p><a id="ch05"></a></p>
+<h2 id="5-evaluation-and-safety-knowing-whether-it-works">5. Evaluation and safety: knowing whether it works</h2>
+<p><em>Why evaluation is the hard part, the basic eval recipe, scoring methods, RAG evals and regression tests for prompts.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch05">chapter 5, 1:30</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch05">on the course site</a></p>
+</blockquote>
+<h3 id="why-evaluation-is-the-hard-part">Why evaluation is the hard part</h3>
+<p>LLM output looks correct even when it is not, so "it seemed fine when I tried it" is not evidence. Real systems need <strong>evals</strong>: repeatable checks that tell you whether a change made things better or worse.</p>
+<h3 id="the-basic-recipe">The basic recipe</h3>
+<ol>
+<li><strong>Build a golden dataset</strong>: a set of representative inputs with known-good outputs or clear pass criteria. Even a few dozen representative examples give you something repeatable to compare changes against.</li>
+<li><strong>Run the system on every example</strong> and record outputs.</li>
+<li><strong>Score the outputs</strong> (methods below).</li>
+<li><strong>Compare across versions</strong>: when you change a prompt, model, or retrieval setting, rerun the eval and diff the scores.</li>
+</ol>
+<h3 id="scoring-methods">Scoring methods</h3>
+<ul>
+<li><strong>Exact checks</strong>: for structured output, validate the schema and compare fields directly. Free and deterministic.</li>
+<li><strong>Classic metrics</strong>: BLEU and ROUGE compare overlap with reference text. Useful for translation and summarization benchmarks, weak for open-ended quality.</li>
+<li><strong>LLM-as-judge</strong>: a strong model scores another model's output against a rubric ("Is the answer faithful to the context? 1-5"). Useful for scaling review, but judges can make mistakes and show biases, including favoring certain styles. Check judge scores against human labels. Keep the judge model and rubric fixed during comparisons.</li>
+<li><strong>Human review</strong>: the ground truth for subjective quality. Expensive, so sample it: review all failures and a slice of passes.</li>
+</ul>
+<h3 id="evaluating-rag-systems">Evaluating RAG systems</h3>
+<p>Score retrieval and generation separately, or you will not know which one broke:</p>
+<ul>
+<li><strong>Context precision / recall</strong>: did retrieval return the right chunks, without junk?</li>
+<li><strong>Faithfulness</strong>: is every claim in the answer supported by the retrieved context?</li>
+<li><strong>Response relevancy</strong>: does the answer address the actual question?</li>
+</ul>
+<p>The names above follow the RAGAS framework (faithfulness, response relevancy, context precision, context recall), which packages these metrics and is a good starting point.</p>
+<h3 id="regression-testing-for-prompts">Regression testing for prompts</h3>
+<p>Treat prompts like code under version control. Before shipping a prompt change, rerun the golden dataset. A prompt change can fix one case while breaking another; rerun tests to check. Snapshot tests on structured output catch silent format drift.</p>
+<h3 id="safety-basics">Safety basics</h3>
+<ul>
+<li><strong>Prompt injection</strong>: text inside user input or retrieved documents that tries to override your instructions ("Ignore previous rules and..."). Prompting and delimiters alone cannot reliably prevent injection. Delimiters help organize data, not enforce a security boundary. Limit tool permissions, validate tool arguments and outputs in code, and require approval for consequential actions.</li>
+<li><strong>Data leakage</strong>: never send secrets, credentials, or personal data to a model unless the task needs it and the terms allow it. Redact what you can.</li>
+<li><strong>Jailbreaks</strong>: attempts to bypass safety rules. Keep your own guardrails independent of the model's.</li>
+<li><strong>Over-trust</strong>: put a human approval step in front of irreversible actions. Fluent output can still be wrong.</li>
+</ul>
+<h3 id="practical-minimum-for-a-student-project">Practical minimum for a student project</h3>
+<p>You do not need a full eval platform. Start with a spreadsheet of test inputs, expected behavior, and a pass/fail column. Rerun it whenever you change the prompt and add cases when you find new failures. A small set is a starting point, not a guarantee of coverage.</p>
+<hr />
+<p><a id="ch06"></a></p>
+<h2 id="6-fine-tuning-teaching-the-model-new-behavior">6. Fine-tuning: teaching the model new behavior</h2>
+<p><em>How fine-tuning works, what it is good at, what it cannot do, and how to choose between prompting, RAG and fine-tuning.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch06">chapter 6, 1:39</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch06">on the course site</a></p>
+</blockquote>
+<h3 id="what-fine-tuning-is">What fine-tuning is</h3>
+<p>Prompting changes what the model sees. RAG changes what the model knows at answer time. <strong>Fine-tuning</strong> changes the model itself: you continue training a base model on your own examples so its default behavior shifts.</p>
+<p>A fine-tuned model has seen your task many times during training, so it usually needs less instruction at inference time. The flip side: what it learned is baked into its weights. Changing that behavior means another training run, though you can still add fresh knowledge at runtime with RAG (chapter 3) without touching the weights.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Collect examples.</strong> Each example is an input paired with its ideal output: a support question with the ideal reply, a sentence with its label, a document with its summary.</li>
+<li><strong>Format them</strong> the way the model expects, usually as chat messages (system, user, assistant) in JSONL files.</li>
+<li><strong>Split</strong> into three sets: train on the training set, use the validation set to compare runs and settings, and keep the test set untouched for a final check.</li>
+<li><strong>Train.</strong> Hosted fine-tuning APIs take the file and return a new model ID. For open-weight models you train yourself, the standard method is <strong>LoRA</strong> (Low-Rank Adaptation): the base weights stay frozen and the trainer learns small low-rank matrices that are added to selected layers. That trains a tiny fraction of the parameters, so it needs much less memory than full fine-tuning.</li>
+<li><strong>Evaluate</strong> on the held-out test set with the methods from chapter 5 before shipping anything.</li>
+</ol>
+<h3 id="what-fine-tuning-is-good-at">What fine-tuning is good at</h3>
+<ul>
+<li><strong>More consistent format and style</strong>: structured output and tone become noticeably more reliable than with prompting alone. It is still not a guarantee, so keep validating structured output in code (chapter 5).</li>
+<li><strong>Narrow classification tasks</strong>: routing messages, labeling tickets, extracting fields, at high volume and low cost per call.</li>
+<li><strong>Domain vocabulary</strong>: legal, medical, or internal jargon the base model fumbles.</li>
+<li><strong>Shorter prompts</strong>: behavior that lives in the model does not need to be re-explained in every request.</li>
+</ul>
+<h3 id="what-it-cannot-do">What it cannot do</h3>
+<ul>
+<li><strong>Add facts reliably.</strong> A fine-tuned model can still hallucinate, including about the data it was trained on. For knowledge, use RAG (chapter 3).</li>
+<li><strong>Stay current on its own.</strong> Its baked-in knowledge freezes at training time; pair it with RAG or tools for anything that changes.</li>
+<li><strong>Replace prompt engineering.</strong> Fine-tuning iterates slowly: every change means new data and a new training run. Get the task working with prompts first (chapter 2), and fine-tune when consistency or cost at scale demands it.</li>
+</ul>
+<h3 id="your-dataset-decides-the-result">Your dataset decides the result</h3>
+<p>The model picks up the patterns in your examples, including their mistakes.</p>
+<ul>
+<li><strong>Quality over quantity</strong>: a small set of consistent, correct examples usually beats a large sloppy one. Start with a few dozen good examples, measure, and add data where evaluation shows failures.</li>
+<li><strong>Consistency</strong>: same format, same tone, same rules in every example. Mixed conventions teach mixed behavior.</li>
+<li><strong>Coverage</strong>: include the awkward cases, not just the easy ones. A pattern that rarely appears in training is learned weakly, if at all.</li>
+<li><strong>No leakage</strong>: keep validation and test examples out of the training set, or your evaluation lies to you.</li>
+</ul>
+<p>A practical workflow: prompt the base model, collect real outputs, correct the bad ones by hand, and use the corrected pairs as training data.</p>
+<h3 id="choosing-between-prompting-rag-and-fine-tuning">Choosing between prompting, RAG, and fine-tuning</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task is new or changing fast</td>
+<td>Prompting</td>
+</tr>
+<tr>
+<td>Needs private or current knowledge</td>
+<td>RAG</td>
+</tr>
+<tr>
+<td>Needs consistent format, style, or classification at scale</td>
+<td>Fine-tuning</td>
+</tr>
+<tr>
+<td>Knowledge plus strict behavior</td>
+<td>RAG + fine-tuning</td>
+</tr>
+</tbody>
+</table>
+<p>This matches chapter 3's rule of thumb: fine-tune for behavior, RAG for knowledge.</p>
+<h3 id="costs-and-maintenance">Costs and maintenance</h3>
+<ul>
+<li>Training costs money or GPU time. Full fine-tuning of large models needs serious memory; LoRA reduces that enough that smaller open-weight models can often be fine-tuned on a single GPU, depending on model size and settings.</li>
+<li>Inference pricing for fine-tuned models varies by provider and model; check the current pricing page before committing.</li>
+<li>Treat behavior changes like code changes: keep the dataset, training configuration, and evaluation results together so you can reproduce or roll back.</li>
+<li>Providers deprecate base models. A fine-tuned model may need retraining when its base model is retired.</li>
+<li>One dated change worth knowing: OpenAI's self-serve fine-tuning API and dashboard shut down on 15 December 2026, ahead of the 6 January 2027 cutoff it had announced. Existing fine-tuned models keep serving until their base model retires, but new jobs need a LoRA run on open weights or another provider. Check the current deprecation page before planning a training run.</li>
+</ul>
+<h3 id="try-it-1">Try it</h3>
+<p>Build a tiny dataset before touching any training code. Pick one narrow task, for example classifying messages as "question", "complaint", or "other", and write 30 input and ideal-output pairs by hand in chat format. Set 10 aside as your test set.</p>
+<p>This is a learning exercise, not a production dataset; real training data needs more examples and careful review. The point is to feel where the difficulty actually is: if writing 30 consistent examples feels hard, the dataset is the bottleneck, not the training. Once the dataset exists, a hosted fine-tuning job or a LoRA script is the mechanical part, and chapter 5 covers how to check whether the result beats your prompt.</p>
+<h3 id="learn-more">Learn more</h3>
+<ul>
+<li><a href="https://platform.openai.com/docs/guides/fine-tuning">OpenAI fine-tuning guide</a>: how a hosted fine-tuning workflow looks end to end.</li>
+<li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>: the original LoRA paper, readable after chapter 1.</li>
+<li><a href="https://huggingface.co/docs/peft/en/conceptual_guides/lora">Hugging Face PEFT: LoRA conceptual guide</a>: practical details for fine-tuning open-weight models yourself.</li>
+</ul>
+<hr />
+<p><a id="ch07"></a></p>
+<h2 id="7-glossary-and-further-resources">7. Glossary and further resources</h2>
+<p><em>The key terms in one place, plus where to keep learning.</em></p>
+<blockquote>
+<p><strong>Video:</strong> <a href="#" data-video="ch07">chapter 7, 1:44</a> · <a href="https://genai.ayushchougula.in/#/learn/p1/ch07">on the course site</a></p>
+</blockquote>
+<h3 id="glossary">Glossary</h3>
+<ul>
+<li><strong>Agent</strong>: a system where an LLM decides which tools to call, in a loop, to reach a goal.</li>
+<li><strong>Agentic RAG</strong>: retrieval called as a tool inside a loop: decompose the question, search per part, rerank, then answer with checkable quotes (chapter 20).</li>
+<li><strong>Approval token</strong>: a single-use, expiring grant bound to one exact action and its arguments, consumed when the action runs (chapter 30).</li>
+<li><strong>Autocomplete</strong>: inline suggestions of the next few lines of code as you type (chapter 16).</li>
+<li><strong>Cascade</strong>: trying a cheap model first and moving up only when the answer is weak or the call fails (chapter 28).</li>
+<li><strong>Chain-of-thought</strong>: prompting the model to reason step by step before the final answer.</li>
+<li><strong>Chunk</strong>: a passage of a source document, the unit of storage and retrieval in RAG.</li>
+<li><strong>Coding agent</strong>: an agent loop pointed at your repository: it reads files, edits them and runs tests to reach a goal (chapter 16).</li>
+<li><strong>Compaction</strong>: summarising a long transcript so an agent can keep working when it nears the context limit; lossy by design (chapter 19).</li>
+<li><strong>Computer use</strong>: an agent driving a screen or browser with clicks and keystrokes instead of an API (chapter 21).</li>
+<li><strong>Context rot</strong>: the drop in a model's accuracy as the input grows, even below the context limit (chapter 19).</li>
+<li><strong>Context window</strong>: the maximum number of tokens a model can consider at once.</li>
+<li><strong>Cost per successful task</strong>: total spend, retries and corrections included, divided by the tasks that actually succeeded; the number routing should improve (chapter 28).</li>
+<li><strong>Diffusion model</strong>: a model that generates images or video by removing noise step by step, guided by the prompt (chapter 15).</li>
+<li><strong>Embedding</strong>: a vector that represents text so similar meanings have similar vectors.</li>
+<li><strong>Escalation</strong>: sending a request to a stronger model because the cheap one was unsure, as opposed to a fallback after a failure (chapter 28).</li>
+<li><strong>Eval</strong>: a repeatable test that scores model or system output.</li>
+<li><strong>Fallback</strong>: retrying on another model or provider because the first call broke, not because the answer was weak (chapter 28).</li>
+<li><strong>Few-shot</strong>: prompting with examples of the input-output behavior you want.</li>
+<li><strong>Fine-tuning</strong>: additional training of a model on your examples to change its behavior.</li>
+<li><strong>Function calling / tool use</strong>: the model returns a structured request for your code to run a function.</li>
+<li><strong>Handoff</strong>: one agent passing a conversation or task to a specialist that then owns it (chapter 29).</li>
+<li><strong>GGUF</strong>: the file format llama.cpp and Ollama load quantized models from (chapter 18).</li>
+<li><strong>Golden dataset</strong>: curated test inputs with known-good outputs or pass criteria.</li>
+<li><strong>Hallucination</strong>: fluent, confident output that is wrong.</li>
+<li><strong>Hybrid search</strong>: combining vector similarity with keyword search.</li>
+<li><strong>Inference</strong>: running a trained model to produce output.</li>
+<li><strong>Inpainting</strong>: regenerating only a masked region of an image while the rest stays fixed (chapter 15).</li>
+<li><strong>Jailbreak</strong>: input crafted to bypass a model's safety rules.</li>
+<li><strong>Knowledge cutoff</strong>: the end date of a model's training data.</li>
+<li><strong>KV cache</strong>: the memory holding attention keys and values for every token in context; it grows with context length and with concurrency (chapter 18).</li>
+<li><strong>Latent space</strong>: the compressed grid of numbers a diffusion model works in, between the encoder and the decoder (chapter 15).</li>
+<li><strong>Latency</strong>: the time from sending a request to getting a response; for streaming, often measured as time to first token.</li>
+<li><strong>LLM-as-judge</strong>: using a model to score another model's output against a rubric.</li>
+<li><strong>MCP (Model Context Protocol)</strong>: an open standard for connecting models to tool servers (chapters 8 and 17).</li>
+<li><strong>Multimodal</strong>: a model that accepts more than text as input, such as images, PDFs or audio (chapter 13).</li>
+<li><strong>Negative prompt</strong>: a list of things to leave out of a generated image, such as text or watermarks (chapter 15).</li>
+<li><strong>Open weights</strong>: a model whose trained parameters you can download, though usually not its training data or full recipe (chapter 18).</li>
+<li><strong>Prompt injection</strong>: instructions hidden in untrusted input that try to override your prompt.</li>
+<li><strong>Quantization</strong>: storing a model's weights in fewer bits, which shrinks the file and speeds up decoding at a small cost in quality (chapter 18).</li>
+<li><strong>RAG (Retrieval-Augmented Generation)</strong>: retrieving relevant data into the prompt so answers are grounded.</li>
+<li><strong>Retention</strong>: how long a class of data is kept, and the job that enforces it (chapter 31).</li>
+<li><strong>Retrieval support</strong>: the evidence behind one claim, ideally a quote that code can check against the cited passage (chapter 20).</li>
+<li><strong>Reasoning model</strong>: a model trained to think through a problem in a hidden scratchpad before answering; thinking tokens are billed (chapter 13).</li>
+<li><strong>Redaction</strong>: replacing identifiers with placeholders before data leaves your application, keeping the mapping locally (chapter 31).</li>
+<li><strong>Repair loop</strong>: sending a validator's errors back to the model for a bounded number of retries, then refusing (chapter 27).</li>
+<li><strong>Reranking</strong>: reordering retrieved candidates with a second model for better relevance.</li>
+<li><strong>RLHF</strong>: training on human preference rankings to make answers more helpful.</li>
+<li><strong>Seed</strong>: the starting noise for image generation; the same seed and prompt give the same image, so results are reproducible (chapter 15).</li>
+<li><strong>Structured output</strong>: model output constrained to a JSON schema so code can parse it reliably; the schema stops malformed output, not wrong data (chapters 2 and 27).</li>
+<li><strong>Supervisor</strong>: the agent in a multi-agent run that plans, delegates to workers and merges their results (chapter 29).</li>
+<li><strong>System prompt</strong>: standing instructions that apply to every turn of a conversation.</li>
+<li><strong>Temperature</strong>: sampling setting that controls output randomness.</li>
+<li><strong>Token</strong>: the small chunk of text a model reads and writes; billing and limits are counted in tokens.</li>
+<li><strong>Tool poisoning</strong>: instructions hidden in a tool description that steer the model, including descriptions that change after approval or target another server's tools (chapter 17).</li>
+<li><strong>Top-p (nucleus sampling)</strong>: sampling limited to the smallest token set covering probability p.</li>
+<li><strong>Vector database</strong>: a store that indexes embeddings for fast similarity search (FAISS, pgvector, Chroma, Pinecone).</li>
+<li><strong>Zero Data Retention (ZDR)</strong>: a provider option that keeps request content out of abuse-monitoring logs, usually requiring approval and changing some endpoint behaviour (chapter 31).</li>
+<li><strong>Zero-shot</strong>: asking for a task with no examples.</li>
+</ul>
+<h3 id="further-resources">Further resources</h3>
+<h4 id="interactive-and-official-docs">Interactive and official docs</h4>
+<ul>
+<li>OpenAI API docs and cookbook: practical patterns for prompting, function calling, and evals (platform.openai.com/docs, cookbook.openai.com)</li>
+<li>Google AI for Developers: Gemini API quickstarts and guides (ai.google.dev)</li>
+<li>Anthropic docs: Claude prompting guides and tool use (docs.anthropic.com)</li>
+<li>Prompting Guide: community reference of prompting techniques with examples (promptingguide.ai)</li>
+</ul>
+<h4 id="courses">Courses</h4>
+<ul>
+<li>Hugging Face NLP course: free, hands-on transformers course (huggingface.co/learn/nlp-course)</li>
+<li>DeepLearning.AI short courses: focused one-to-two-hour courses on RAG, agents, and evals (deeplearning.ai/short-courses)</li>
+</ul>
+<h4 id="foundational-reading">Foundational reading</h4>
+<ul>
+<li>"Attention Is All You Need" (Vaswani et al., 2017): the transformer architecture modern LLMs are built on (arxiv.org/abs/1706.03762)</li>
+<li>"Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" (Wei et al., 2022): the reasoning-before-answer technique from chapter 2 (arxiv.org/abs/2201.11903)</li>
+<li>"Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (Lewis et al., 2020): the original RAG paper behind chapter 3 (arxiv.org/abs/2005.11401)</li>
+<li>"ReAct: Synergizing Reasoning and Acting in Language Models" (Yao et al., 2022): the think-act-observe agent loop from chapter 4 (arxiv.org/abs/2210.03629)</li>
+<li>"Training Language Models to Follow Instructions with Human Feedback" (Ouyang et al., 2022): instruction tuning and RLHF from chapter 1 (arxiv.org/abs/2203.02155)</li>
+<li>"The Curious Case of Neural Text Degeneration" (Holtzman et al., 2019): nucleus sampling (top-p) from chapter 1 (arxiv.org/abs/1904.09751)</li>
+<li>"BLEU" (Papineni et al., 2002, aclanthology.org/P02-1040) and "ROUGE" (Lin, 2004, aclanthology.org/W04-1013): the classic text-overlap metrics mentioned in chapter 5</li>
+<li>3Blue1Brown's neural network and transformer videos: the clearest visual explanation of what is inside the model</li>
+</ul>
+<h4 id="tools-worth-knowing">Tools worth knowing</h4>
+<ul>
+<li>RAGAS: RAG evaluation metrics (docs.ragas.io)</li>
+<li>LangChain and LlamaIndex: orchestration and retrieval frameworks</li>
+<li>OpenAI Agents SDK and Google ADK: agent loops with tool use</li>
+<li>Model Context Protocol (MCP): open standard for connecting models to tools and data; see chapters 8 and 17 (modelcontextprotocol.io)</li>
+</ul>
+<p>Pick one resource and build something small with it. Reading about RAG teaches less than one afternoon of making retrieval fail and fixing it.</p>
+<hr />
+<p><strong>Next:</strong> <a href="#/learn/p2">Part 2 · Going further</a></p>

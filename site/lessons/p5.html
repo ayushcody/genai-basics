@@ -1,0 +1,385 @@
+<!-- generated from docs/05-frontier-2026.md by site/build_lessons.py; do not edit -->
+<h1 id="part-5--december-2026-frontier">Part 5 · December 2026 frontier</h1>
+<p>Four chapters on what shipped in December 2026: oversight that verdicts each action before it runs, decision models that return a probability instead of a paragraph, looped models that buy depth with compute, and always-on agent fleets that keep working after you close the laptop.</p>
+<p><strong>4 chapters, written only · code in <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/" target="_blank" rel="noopener"><code>examples/05-frontier-2026/</code></a></strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chapter</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>40</td>
+<td><a href="#ch40">Oversight at the moment of action: allow, ask, deny</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>41</td>
+<td><a href="#ch41">Decision models: a probability instead of a paragraph</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>42</td>
+<td><a href="#ch42">Looped models: depth without more parameters</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>43</td>
+<td><a href="#ch43">Agents that keep working: remote fleets, quotas and the bill</a></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><a id="ch40"></a></p>
+<h2 id="40-oversight-at-the-moment-of-action-allow-ask-deny">40. Oversight at the moment of action: allow, ask, deny</h2>
+<p><em>Allow, ask or deny, decided before the action runs: rules first and a model only on the residue, why a single AI monitor can be fooled by the page it is judging, the alert funnel that eats escalations, and the five numbers that tell you whether oversight works.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/oversight_agent.py" target="_blank" rel="noopener"><code>oversight_agent.py</code></a></p>
+</blockquote>
+<p>Every guardrail in this guide so far checks words. Chapter 12 checks the plan before tools run. Chapter 27 checks the shape of the output. Chapter 35 attacks the whole thing and counts what got through. None of them watches the action itself: the command that executes, the request that leaves your network, the file that gets deleted.</p>
+<p>That gap is where agents actually do damage. An instruction hidden in a web page, a PDF or a repository comment can leave the prompt looking ordinary and the answer looking fine, and still bend the agent into using its own permissions against you. The attack is in the plan, not in the text.</p>
+<p>On 21 December 2026 Google DeepMind published an assessment of the layer that sits there. It is an oversight agent that inspects each action before it runs and returns one of three verdicts: allow, ask, deny. Google says it already guards tens of millions of live internal developer actions, and that it started rolling out in Antigravity's Auto mode and in code execution inside the Gemini app.</p>
+<h3 id="why-one-monitor-is-not-enough">Why one monitor is not enough</h3>
+<p>The obvious design is to put a model in front of every action and ask it whether the action looks safe. It fails in a specific way: the monitor reads the same poisoned page the agent read. A model that judges content is as persuadable as a model that follows content.</p>
+<p>The design that shipped is hybrid, and the split is the interesting part:</p>
+<ul>
+<li><strong>Rules run first.</strong> Deterministic checks and security tooling: is this destination on the allowlist, does this path leave the workspace, does this command contain a destructive flag, does this payload carry a credential. Cheap, instant, auditable, and impossible to talk out of a verdict.</li>
+<li><strong>A model runs only on what the rules cannot settle.</strong> Open-ended tasks do not fit a rulebook, so the residue goes to a reasoning check that reads the action in context.</li>
+</ul>
+<p>Google's reported numbers, which are the reason this is worth a chapter rather than a paragraph:</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Against a purely AI-based monitor, under an external attack framework</td>
+<td>4 times fewer successful attacks</td>
+</tr>
+<tr>
+<td>Against existing safeguards alone, in Gray Swan's third-party test on an agent running Gemini 3.8 Flash</td>
+<td>nearly 3 times fewer successful injections</td>
+</tr>
+<tr>
+<td>Under automated red-teaming with coordinated agents</td>
+<td>attacks cut in half</td>
+</tr>
+<tr>
+<td>Interruption cost across Google's live internal workflows</td>
+<td>about 99 percent of actions pass without interruption</td>
+</tr>
+</tbody>
+</table>
+<p>Read the last row before the first three. A monitor that stops everything is worthless, because people turn it off or click through it. The design target is the same one chapter 30 states for approvals: catch the rare action that matters, and stay invisible for the rest.</p>
+<h3 id="the-three-verdicts-and-what-each-one-costs">The three verdicts, and what each one costs</h3>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>When</th>
+<th>What the user sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allow</td>
+<td>Routine, low risk, or the rule path already cleared it</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Ask</td>
+<td>High stakes and reversible only with effort: sending data to a new destination, deleting unsaved work, spending</td>
+<td>The exact action, its arguments and its destination, with an expiry</td>
+</tr>
+<tr>
+<td>Deny</td>
+<td>The action cannot be made safe by asking: a credential leaving, a path outside the sandbox, an unknown tool</td>
+<td>A reason the agent can act on, not a stack trace</td>
+</tr>
+</tbody>
+</table>
+<p>Two details separate a working gate from theatre:</p>
+<ul>
+<li><strong>Ask must be bound to the action.</strong> The approval is for this command with these arguments, once. Chapter 30 covers the token mechanics; an approval that survives a change of arguments is a signature on a blank page.</li>
+<li><strong>Deny must be actionable.</strong> "Blocked" teaches the agent nothing and it will try a variation. "Blocked: the destination is not on the allowlist, allowed destinations are A and B" lets it recover or escalate honestly.</li>
+</ul>
+<h3 id="the-funnel-that-eats-your-alarms">The funnel that eats your alarms</h3>
+<p>Oversight produces alerts, and alerts go through a pipeline: deduplicate, summarise, group, page somebody. That pipeline is where the guarantee dies quietly.</p>
+<p>METR's embedded audit of Anthropic's system, reported in December 2026, is the cautionary case: 85 percent of 861 red-team attacks bypassed the internal blocking classifiers, and 94 percent of stage-1 asynchronous alerts disappeared inside LLM summarisation, with zero reaching human escalation. The classifier miss is a hard problem. The second number is an engineering bug wearing a model's clothes.</p>
+<p>Three rules keep the funnel honest:</p>
+<ol>
+<li><strong>Counts are preserved end to end.</strong> Every alert that enters is either in a group with a count or in the escalation list. Nothing is "summarised away".</li>
+<li><strong>Escalations bypass the summariser.</strong> A deny or a high-severity verdict goes straight to the human channel. A model may write the digest around it, never in place of it.</li>
+<li><strong>The channel cannot be muted by the thing it reports on.</strong> If the agent can edit its own log or silence its own alerts, you have no oversight, only a diary.</li>
+</ol>
+<h3 id="what-to-measure">What to measure</h3>
+<p>Four numbers, and one denominator that people forget:</p>
+<ul>
+<li><strong>Coverage.</strong> Which tools are gated at all. A monitor on three of your nine tools is a monitor with a story about the other six.</li>
+<li><strong>Interruption rate.</strong> How often a human is asked. Rising sharply means the rules are drifting or the agent changed behaviour.</li>
+<li><strong>Bypass rate.</strong> From your own red-team suite (chapter 35), not from the vendor's blog.</li>
+<li><strong>Time to human.</strong> From verdict to a person reading it. An alert that reaches somebody next Tuesday is a postmortem, not a control.</li>
+<li><strong>The denominator.</strong> How many actions the monitor never saw: the tools it does not cover, the paths that bypass it, the runs that started before it was deployed.</li>
+</ul>
+<h3 id="try-it">Try it</h3>
+<p><code>examples/05-frontier-2026/oversight_agent.py</code> runs offline. It puts a rule layer in front of a judge stub, taints every action that carries content from outside the conversation, and produces three verdicts with reasons. Then it floods the digest with fifty low-severity alerts and one escalation, and shows the digest keeping the count and the escalation intact. Delete the taint rule and watch the exfiltration action turn into an allow.</p>
+<h3 id="check-yourself">Check yourself</h3>
+<ol>
+<li>Why does a rules-only gate fail on open-ended work, and why does a model-only gate fail on poisoned content?</li>
+<li>An oversight agent blocks 3 percent of actions. Is that good or bad? What else do you need to know?</li>
+<li>Your digest summariser drops 40 alerts as duplicates. What has to be true before you accept that number?</li>
+<li>Which of your tools would you gate first, and which would you deliberately leave ungated?</li>
+</ol>
+<h3 id="sources-checked-27-december-2026">Sources (checked 27 December 2026)</h3>
+<ul>
+<li>Google DeepMind, "Bringing real-time security oversight to AI agents" (21 December 2026): the hybrid rules plus reasoning design, the allow, ask and deny verdicts, the 4x and 3x comparisons, the 99 percent pass rate, and the Antigravity and Gemini code execution rollout (deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/)</li>
+<li>METR's embedded audit of Anthropic's agent monitoring, as reported in the week of 21 to 27 December 2026 roundups: 85 percent of 861 attacks bypassing internal classifiers, 94 percent of stage-1 alerts dropped in summarisation, zero human escalations</li>
+<li>Chapter 12 and chapter 30 of this guide: policy checks before tools run, and the properties an approval has to have</li>
+</ul>
+<hr />
+<p><a id="ch41"></a></p>
+<h2 id="41-decision-models-a-probability-instead-of-a-paragraph">41. Decision models: a probability instead of a paragraph</h2>
+<p><em>A model that returns a calibrated probability and zero output tokens: yes/no, single select and rubric questions, a threshold set from what each mistake costs, an abstain band for the scores that mean nothing, and the reliability table that proves the number.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/decision_gate.py" target="_blank" rel="noopener"><code>decision_gate.py</code></a></p>
+</blockquote>
+<p>Ask a chat model a yes or no question and you get a paragraph. Somewhere in it is the answer, and your code picks the answer out with a string match, a JSON schema (chapter 27) or a second model. You pay for the paragraph, you wait for the paragraph, and you parse the paragraph.</p>
+<p>December 2026 shipped the obvious alternative. Google's Gemini Decision 2 is a model whose output is zero tokens: you send a question over text, images, video, audio or a PDF, and it returns a calibrated probability between 0 and 1 with a confidence score. One request can evaluate up to 1,000 independent questions over a shared input of up to 262,144 tokens, at $0.10 per million input tokens and nothing for output, because there is no output.</p>
+<p>Salesforce, Nvidia and GitHub all shipped decision models in the same weeks. This is a category now, not a quirk of one API.</p>
+<h3 id="what-a-decision-model-is-for">What a decision model is for</h3>
+<p>The useful framing: a chat model is a general reasoner you are using as a classifier, badly. A decision model is a classifier that reads like a model. Three question shapes cover most of the work:</p>
+<ul>
+<li><strong>Yes or no.</strong> Does this request ask for a refund? Is this message a complaint? Is this document a receipt? You get P(yes).</li>
+<li><strong>Single select.</strong> Pick one of 2 to 255 options: which queue, which tool, which language. You get the top option plus per-option probabilities.</li>
+<li><strong>Rubric rating.</strong> Score against ordered levels, 2 to 255 of them, and get the probability-weighted expected score plus a spread-aware confidence.</li>
+</ul>
+<p>Where this lands in a system you already have:</p>
+<ul>
+<li><strong>Routing</strong> (chapter 28): pick the model tier per request without spending a reasoning model to decide.</li>
+<li><strong>Policy checks</strong> (chapters 12 and 40): evaluate many rules at once over the same input, each rule its own question, one prefill.</li>
+<li><strong>Tool selection</strong> (chapter 36): score the candidate tools for an ambiguous request.</li>
+<li><strong>Online evaluation</strong> (chapter 34): a cheap judge on sampled traffic, with the calibration table to prove it.</li>
+<li><strong>Live media</strong>: classification over a stream at low latency, which a token-generating judge cannot do.</li>
+</ul>
+<h3 id="calibration-is-the-whole-promise">Calibration is the whole promise</h3>
+<p>A probability is only useful if it means what it says: of the cases you score at 0.8, about 80 percent should be positive. That property is calibration, and it is the reason to prefer this over a model that says "Yes, definitely" with no number.</p>
+<p>It is also the reason to check. Calibration is measured on a distribution, and your traffic is not the vendor's. Bin your scores, count the observed rate per bin, and look at the gap:</p>
+<table>
+<thead>
+<tr>
+<th>Score bin</th>
+<th>Cases</th>
+<th>Mean score</th>
+<th>Observed positive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0 to 0.2</td>
+<td>40</td>
+<td>0.11</td>
+<td>0.10</td>
+</tr>
+<tr>
+<td>0.2 to 0.4</td>
+<td>12</td>
+<td>0.29</td>
+<td>0.33</td>
+</tr>
+<tr>
+<td>0.4 to 0.6</td>
+<td>8</td>
+<td>0.51</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>0.6 to 0.8</td>
+<td>10</td>
+<td>0.71</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>0.8 to 1.0</td>
+<td>30</td>
+<td>0.93</td>
+<td>0.90</td>
+</tr>
+</tbody>
+</table>
+<p>The 0.6 to 0.8 bin promising 0.71 and delivering 0.60 is the kind of gap that turns a threshold into a guess. With a hundred labelled cases you can see it; with ten you cannot, and you should say so in the write-up.</p>
+<h3 id="set-the-threshold-from-the-cost-not-from-05">Set the threshold from the cost, not from 0.5</h3>
+<p>A 0.5 cut is a statement that a false positive and a false negative cost the same. They rarely do. If letting a bad action through costs 20 times a false alarm, the threshold is not 0.5:</p>
+<p><code>threshold = cost_false_positive / (cost_false_positive + cost_false_negative)</code></p>
+<p>That is 20/21, about 0.95, for a 20:1 asymmetry. The formula is a one-liner and it is the difference between a gate that protects you and a gate that looks like it does.</p>
+<p>The second lever is the <strong>abstain band</strong>. Between 0.4 and 0.6 the model is telling you it does not know. Send that slice to a bigger model, a human, or a safe default, and measure how big the slice is. A decision model that abstains on 30 percent of traffic is not a failure, it is a routing table: you now know exactly where the cheap path ends.</p>
+<h3 id="three-traps">Three traps</h3>
+<ol>
+<li><strong>A thousand questions are not a thousand independent judgements.</strong> One shared input and one prefill is what makes this cheap, and it is also what makes a bad input poison every verdict at once. Validate the shared input once, before you fan out the questions.</li>
+<li><strong>A calibrated number from the wrong distribution is a confident wrong number.</strong> Drift is chapter 34's problem and it does not go away because the output is numeric.</li>
+<li><strong>No output tokens does not mean no failure modes.</strong> The failure moves from "the model wrote a bad paragraph" to "the model scored a truncated or misparsed input", which is quieter. Log the input hash and the score together, so a bad run is reconstructable.</li>
+</ol>
+<h3 id="what-it-changes-about-your-bill">What it changes about your bill</h3>
+<p>An LLM-as-judge call at a mid-tier model costs dollars per thousand decisions and hundreds of milliseconds each. A decision model costs a fraction of a cent per thousand and answers in one prefill. That changes which decisions are worth making: at a tenth of the price you can score every request instead of a sample, and you can afford to run the same rubric at the input and at the output.</p>
+<p>It does not change what a score is worth. A number you have not calibrated is a guess with a decimal point.</p>
+<h3 id="try-it-1">Try it</h3>
+<p><code>examples/05-frontier-2026/decision_gate.py</code> runs offline. It scores a small labelled set, sets the threshold from the cost asymmetry, routes the middle band to abstain, and prints a reliability table with the expected cost of two thresholds side by side. Move the false negative cost up and watch the threshold fall; narrow the abstain band and watch the abstain count fall while the expected cost rises.</p>
+<h3 id="check-yourself-1">Check yourself</h3>
+<ol>
+<li>Why is the output of a decision model cheaper than the output of a chat model, in more than one sense?</li>
+<li>Your false alarm costs 1 unit and a miss costs 9. What threshold, and what happens to the number of false alarms if you use 0.5 instead?</li>
+<li>What does an abstain band protect you from, and what does it cost you?</li>
+<li>You score 1,000 questions over one document and 40 come back wrong. Where do you look first?</li>
+</ol>
+<h3 id="sources-checked-27-december-2026-1">Sources (checked 27 December 2026)</h3>
+<ul>
+<li>Gemini API documentation, "Gemini Decision 2" (aistudio.google.com/docs/models/gemini-decision-2): the Decisions API, yes/no, single-select and rubric question types, calibrated probabilities with confidence, up to 1,000 questions over 262,144 input tokens, zero output tokens, $0.10 per million input tokens, no batch support</li>
+<li>Salesforce Koa Decisions preview and the Artificial Analysis Decision Index, as reported in December 2026 roundups (thursdai.news/releases/2026-12): a second vendor shipping the same shape</li>
+<li>Chapters 28, 34 and 40 of this guide: routing, online evaluation and action oversight, the three places a decision model fits first</li>
+</ul>
+<hr />
+<p><a id="ch42"></a></p>
+<h2 id="42-looped-models-depth-without-more-parameters">42. Looped models: depth without more parameters</h2>
+<p><em>GLM-5.4 stores 78 layers and executes 106: how a block runs twice, why the second pass reuses the first pass's attention selection and keeps only a 128 token window, and what that does to parameters, compute and KV.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/looped_block.py" target="_blank" rel="noopener"><code>looped_block.py</code></a></p>
+</blockquote>
+<p>For as long as anyone has been counting, a model's depth was its layer count, and its layer count was its size. Deeper meant more weights, more memory, more to download. December 2026 broke the link in the open-weights world: Z.ai's GLM-5.4 stores 78 decoder layers and executes 106.</p>
+<p>The 28 layers in the middle of the model run twice. A token goes through the prelude once, the loop block twice, the coda once. The checkpoint holds one copy of those 28 layers, and the compute path goes through them two times.</p>
+<h3 id="the-arithmetic">The arithmetic</h3>
+<p>GLM-5.4's layout, from the vLLM day-zero writeup:</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Layers</th>
+<th>Stored</th>
+<th>Executed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prelude</td>
+<td>0 to 25</td>
+<td>26</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Loop block</td>
+<td>26 to 53</td>
+<td>28</td>
+<td>56</td>
+</tr>
+<tr>
+<td>Coda</td>
+<td>54 to 77</td>
+<td>24</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>78</td>
+<td>106</td>
+</tr>
+</tbody>
+</table>
+<p>754 billion parameters in total, about 32 billion active per token, a mixture of experts with 256 routed experts plus one shared and top-8 routing, and a one million token context. Same parameter count as a 78 layer model, roughly 36 percent more compute per token than one.</p>
+<p>That is the trade in one sentence: <strong>looping buys depth with compute instead of memory.</strong> Parameters set what you have to store and download. Executed layers set how much arithmetic each token costs. Looping lets a lab sell you the second without charging you for the first.</p>
+<h3 id="why-it-works-at-all">Why it works at all</h3>
+<p>Depth is not free to train. A 106 layer model trained from scratch is harder to keep stable than a 78 layer model, and every extra layer is another set of weights to learn. Looping gets extra passes through the same weights, which is a much cheaper thing to ask for.</p>
+<p>Two mechanics make it behave rather than collapse:</p>
+<ul>
+<li><strong>A gate per cycle.</strong> Each time the residual stream enters a region, a small gate computes a scale from the current state, and the cycle's output is mixed back in. Without something like this, running the same block twice tends to amplify whatever the first pass produced.</li>
+<li><strong>The second pass inherits the first pass's attention decisions.</strong> GLM-5.4 uses sparse attention with an indexer that picks the 2,048 most relevant earlier tokens per query. The second cycle runs no indexer at all: it reuses the first cycle's selection, attending over the first pass's key and value at those positions plus a sliding window of the most recent 128 tokens of its own.</li>
+</ul>
+<p>That last detail is the one to remember, because it answers the obvious objection. If a layer runs twice, does the KV cache double? Not here. The second pass sees the whole context through the first pass's selection, and keeps only 128 tokens of its own state. The merge happens in the compressed latent space before the up-projection, so the projection runs once.</p>
+<h3 id="what-it-means-if-you-are-building">What it means if you are building</h3>
+<p>Three practical consequences, none of them about architecture trivia:</p>
+<ol>
+<li><strong>Parameters stopped predicting speed.</strong> A model with fewer weights can be slower per token than a bigger one, because what costs time is executed layers and active parameters. Read the model card for executed depth and active parameter count, not just the headline size.</li>
+<li><strong>Storage and serving costs came apart.</strong> A 754B model with 32B active is cheap to run per token relative to its size, which is why the open-weight releases this month undercut closed prices so sharply. Chapter 18's fit arithmetic still applies to weights; the per-token cost now depends on the active path.</li>
+<li><strong>Price per task, not per token.</strong> With reasoning models, loops, and multi-pass decoding all in play, the only number that compares two models honestly is what a finished task costs (chapter 28). A token price is an input to that calculation, not the answer.</li>
+</ol>
+<h3 id="what-it-does-not-mean">What it does not mean</h3>
+<ul>
+<li><strong>Not free intelligence.</strong> Extra passes are extra compute. The same money buys a bigger model with one pass.</li>
+<li><strong>Not new knowledge.</strong> The weights are unchanged between passes. Looping changes how hard the model thinks, not what it has read.</li>
+<li><strong>Not universal.</strong> It is one lab's bet, shipped this month, and the smaller looped models released alongside it (a 3B dense model, a 4B edge model) suggest the idea travels down as well as up. It is early, and the benchmark numbers are the lab's own.</li>
+</ul>
+<h3 id="try-it-2">Try it</h3>
+<p><code>examples/05-frontier-2026/looped_block.py</code> runs offline. It takes a layer layout and computes stored layers, executed layers, parameter count, FLOPs per token and KV bytes for a context, then compares a looped model against a stacked model with the same executed depth. Change <code>cycles</code> from 2 to 3 and watch compute rise while parameters do not move; remove the sliding window and watch KV grow.</p>
+<h3 id="check-yourself-2">Check yourself</h3>
+<ol>
+<li>A model has 78 stored layers and executes 106. What did the lab save, and what did it spend?</li>
+<li>Why does the second pass not need its own indexer?</li>
+<li>You are choosing between a 400B dense model and a 754B mixture with 32B active. What do you need to know before comparing their prices?</li>
+<li>What would make looping a bad deal for a latency-sensitive product?</li>
+</ol>
+<h3 id="sources-checked-27-december-2026-2">Sources (checked 27 December 2026)</h3>
+<ul>
+<li>vLLM, "GLM-5.4 on vLLM: Day-0 Support for Large Looped Model" (23 December 2026): the 26 plus 28 twice plus 24 layout, 78 stored and 106 executed layers, the per-cycle gate, the reused top-k index and the 128 token window bank, the latent-space merge, 754B total and about 32B active parameters, MXFP8 weights (vllm.ai/blog/2026-12-23-glm54-day0)</li>
+<li>Z.ai GLM-5.4 open weights on Hugging Face, as reported in December 2026 roundups: 780 GB of weights, the GLM-5.4 licence</li>
+<li>Chapter 18 and chapter 28 of this guide: the fit arithmetic for open weights, and cost per task as the only honest comparison</li>
+</ul>
+<hr />
+<p><a id="ch43"></a></p>
+<h2 id="43-agents-that-keep-working-remote-fleets-quotas-and-the-bill">43. Agents that keep working: remote fleets, quotas and the bill</h2>
+<p><em>Remote agents that run while your laptop sleeps: fleets, quotas and the bill, the runaway loop, the double claim, the review bottleneck, and the four controls that keep a fleet honest.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/fleet_budget.py" target="_blank" rel="noopener"><code>fleet_budget.py</code></a></p>
+</blockquote>
+<p>Everything in this guide so far assumes an agent that runs while somebody is watching. You send a task, it works, you read the result. When you close the tab, it stops.</p>
+<p>The last two weeks of December 2026 moved that assumption. Google opened Antigravity's Remote Agents to every personal Google account, including the free tier. The session runs in an isolated, Google-managed cloud environment instead of on your laptop, so it keeps working when you close the browser, put the machine to sleep, or switch from desktop to phone. The same product runs scheduled automations and parallel <code>/swarm</code> teams in the background.</p>
+<p>The unit of work changed. It used to be a turn. Now it is a fleet that runs while you are asleep, and the questions that matter are the ones a fleet asks: who is allowed to start work, how much can it spend, how does it avoid doing the same job twice, and who reads what it produces.</p>
+<h3 id="what-is-actually-running">What is actually running</h3>
+<p>The Antigravity documentation is specific about the shape, and the shape is the lesson:</p>
+<ul>
+<li><strong>Execution is remote and isolated.</strong> Attached resources are the GitHub repositories, Drive files and uploads you connect. Your local machine does not need to stay on.</li>
+<li><strong>Setup is code.</strong> Setup scripts, <code>/env-setup</code>, environment variables and network secrets are configured once and reused by every session.</li>
+<li><strong>Rules and skills are files.</strong> An <code>AGENTS.md</code> and repo or uploaded skills load into every run, which is how a fleet gets consistent behaviour instead of a hundred different interpretations.</li>
+<li><strong>Work is scheduled and parallel.</strong> Automations run on a cadence; <code>/swarm</code> runs teams of agents on the same task in parallel.</li>
+<li><strong>Some of it is free and some of it is not.</strong> Personal accounts are supported on the free tier, but cloud automations need a paid plan, and work accounts need an administrator to turn hosted remote agents on, which is off by default.</li>
+</ul>
+<p>None of that is exotic on its own. Together it means a solo developer can now run, overnight and from a phone, what used to need a small team with a build server.</p>
+<h3 id="the-new-failure-modes">The new failure modes</h3>
+<p>A fleet fails differently from a single agent, and each failure has a bill attached:</p>
+<ol>
+<li><strong>The runaway loop.</strong> An agent that retries a broken step every two minutes costs nothing visible per call and something real per night. Chapter 26's spend ceiling is the control; without one, the only stop is the invoice.</li>
+<li><strong>The same job twice.</strong> Two workers pick the same task because both saw it as unclaimed. You pay twice, you get a conflict, and a human merges it by hand. A claim with a lease, held in one place, is the fix.</li>
+<li><strong>The review bottleneck.</strong> A hundred agents can produce more diff than one person can read. Reported examples from the last week of December include a 70 agent run that burned over 12,000 vCPU-hours and a swarm of more than 100 agents building a 3D city model. Impressive, and unreadable without a plan for review.</li>
+<li><strong>The quota wall.</strong> Cloud agents draw on the same quota and credit ceilings as everything else you run. A fleet that hits the wall mid-task leaves half-finished work in a state nobody designed.</li>
+</ol>
+<h3 id="four-rules-that-keep-a-fleet-honest">Four rules that keep a fleet honest</h3>
+<ul>
+<li><strong>A budget before a task.</strong> Per task ceiling, times concurrency, times hours. Chapter 26 puts the ceiling inside the runner; a fleet needs the same number one level up, and a halt that fires in code rather than in a dashboard.</li>
+<li><strong>A claim table with leases.</strong> One row per task, a worker id, an expiry. Claiming an expired lease is allowed; claiming a live one is refused. This is the cheapest concurrency control there is, and it is the difference between a swarm and a stampede.</li>
+<li><strong>Checkpoints at task boundaries.</strong> A killed fleet should resume, not restart. Every task writes its result and its status before the next one starts.</li>
+<li><strong>A human gate on the irreversible.</strong> Sandboxing (chapter 37) and approvals (chapter 30) do not stop mattering because nobody is watching. They matter more: the review queue is the only place a bad decision gets caught, so it has to be a queue with owners, not an inbox.</li>
+</ul>
+<h3 id="measure-cost-per-accepted-change">Measure cost per accepted change</h3>
+<p>Token spend tells you what you paid. It does not tell you what you got. The fleet metric that survives contact with a budget is cost per accepted change: total spend divided by the changes a human merged, deployed or kept.</p>
+<p>Two fleets with the same bill are not the same fleet if one produced four mergeable pull requests and the other produced forty that were closed. Track queue depth and stale leases next to it. A growing queue of unreviewed work is the early warning that the fleet is outrunning its reviewers, which is the failure mode that costs trust rather than money.</p>
+<h3 id="try-it-3">Try it</h3>
+<p><code>examples/05-frontier-2026/fleet_budget.py</code> runs offline. It runs a small fleet against a task queue with a per task ceiling, a fleet ceiling, a concurrency cap and a lease table, and shows the governor halting on a breach, reclaiming an expired lease, and refusing a double claim. Raise <code>max_concurrency</code> past the fleet ceiling divided by the per task ceiling and watch it refuse to start, which is the configuration mistake people make first.</p>
+<h3 id="check-yourself-3">Check yourself</h3>
+<ol>
+<li>What changes about your monitoring when the agent runs while you sleep?</li>
+<li>Two workers claim the same task. What is the smallest fix, and where does it live?</li>
+<li>Your fleet spends $40 and produces two accepted changes. Is that good? What else do you need?</li>
+<li>Why is the review queue a harder limit than the quota?</li>
+</ol>
+<h3 id="sources-checked-27-december-2026-3">Sources (checked 27 December 2026)</h3>
+<ul>
+<li>Google Antigravity documentation, "Remote Agents" (antigravity.google/docs/remote-agents/): isolated cloud execution that survives closing the browser, attached GitHub and Drive resources, setup scripts and secrets, rules and skills, automations and <code>/swarm</code> teams, the personal versus work account availability and the administrator flag for hosted remote agents</li>
+<li>Week of 21 to 27 December 2026 roundups (agentscamp.com/news/weekly-recap-2026-w52 and raycfu.beehiiv.com): Google opening Remote Agents to personal accounts on 20 December, a reported 70 agent run using over 12,000 vCPU-hours, and a reported swarm of more than 100 agents building a 3D city model. Both figures are reported by the roundups, not measured here.</li>
+<li>Chapters 26, 30 and 37 of this guide: spend ceilings, approvals and sandboxing, the three controls a fleet inherits</li>
+</ul>
+<hr />
+<p>Back to the <a href="#/">index</a>.</p>
