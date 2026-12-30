@@ -1224,6 +1224,116 @@ def test_fleet_budget_claims_and_halt():
         pass
 
 
+def test_turn_budget_effort_cap_and_resume():
+    import turn_budget as tb
+
+    price = tb.Price("p", 0.30, 1.20)
+    assert abs(tb.turn_cost(price, tb.Turn("t", 1_000_000, 1_000_000)) - 1.5) < 1e-9
+
+    turns = [tb.Turn("a", 1000, 1000), tb.Turn("b", 1000, 2000)]
+    assert abs(tb.task_cost(price, turns) - 0.0042) < 1e-9
+    assert tb.cost_per_accepted_task(price, turns, 0.5) == 0.0084
+    try:
+        tb.cost_per_accepted_task(price, turns, 0)
+        raise AssertionError("an impossible accept rate should be refused")
+    except ValueError:
+        pass
+
+    capped, truncated = tb.cap_output(tb.Turn("x", 1000, 50000), cap=10000, retry_output=2000)
+    assert truncated is True and len(capped) == 2
+    assert capped[0].output_tokens == 10000
+    assert capped[1].input_tokens == 11000  # the capped output comes back as input
+    assert tb.cap_output(tb.Turn("x", 1000, 5000), cap=10000)[1] is False
+
+    r = tb.resume(price, turns, at_index=2, new_output=100)
+    assert r["rebilled_output_tokens"] == 3000
+    assert r["resume_cost"] > tb.task_cost(price, [tb.Turn("resume turn", 0, 100)])
+
+    b = tb.TurnBudget(price, max_output_per_turn=1000, max_cost_per_task=10.0)
+    ok, why = b.admit(tb.Turn("a", 100, 5000))
+    assert ok is False and "per-turn ceiling" in why and b.halted
+
+    b2 = tb.TurnBudget(price, max_output_per_turn=10_000, max_cost_per_task=0.001)
+    ok, why = b2.admit(tb.Turn("a", 100, 5000))
+    assert ok is False and "ceiling" in why
+
+
+def test_duplex_voice_turn_taking():
+    import duplex_voice as dv
+
+    seg = [("user", 1200), ("silence", 800), ("user", 1100), ("silence", 3000)]
+    pipeline = dv.simulate(dv.PIPELINE, seg)
+    duplex = dv.simulate(dv.DUPLEX, seg)
+
+    assert pipeline["cutoffs"] >= 1, pipeline
+    assert pipeline["missed_user_ms"] > 0, pipeline
+    assert duplex["missed_user_ms"] == 0, duplex
+    assert duplex["yields"] >= 1, duplex
+    assert duplex["response_gap_ms"] < pipeline["response_gap_ms"], (duplex, pipeline)
+
+    slow = dv.Policy("slow", silence_ms=1200)
+    fast = dv.Policy("fast", silence_ms=100)
+    assert dv.simulate(slow, seg)["response_gap_ms"] > dv.simulate(fast, seg)["response_gap_ms"]
+
+    dead_air = dv.simulate(dv.DUPLEX, seg, tool_latency_ms=600)
+    with_filler = dv.simulate(dv.DUPLEX, seg, tool_latency_ms=600, filler_ms=200)
+    assert with_filler["response_gap_ms"] < dead_air["response_gap_ms"]
+
+
+def test_runtime_readiness_gates_and_duplicate_writes():
+    import runtime_readiness as rr
+
+    r = rr.assess(rr.MANAGED)
+    assert r["verdict"] == "blocked"
+    assert any(b["gate"] == "per_user_identity" for b in r["blockers"])
+
+    ready = {g.key: True for g in rr.GATES}
+    assert rr.assess(ready)["verdict"] == "ready"
+    warn = dict(ready)
+    warn["prompt_ownership"] = "prompts live in the vendor console"
+    assert rr.assess(warn)["verdict"] == "conditional"
+    try:
+        rr.assess({"per_user_identity": True})
+        raise AssertionError("a partial profile should be refused")
+    except ValueError:
+        pass
+
+    dup = rr.simulate_failed_turn(durable=False, idempotent=False)
+    assert dup["resumed_from"] == "start"
+    assert dup["duplicate_side_effects"] == 1
+    ok = rr.simulate_failed_turn(durable=True, idempotent=True)
+    assert ok["resumed_from"] == "charge"
+    assert ok["duplicate_side_effects"] == 0
+    assert ok["tool_calls"] < dup["tool_calls"]
+
+
+def test_containment_drill_egress_and_report():
+    import containment_drill as cd
+
+    policy = cd.Policy(allowlist=frozenset({"api.model-host.test"}))
+    state = cd.State()
+    assert cd.check(cd.Conn(0, "w", "api.model-host.test"), policy, state)[0] == "allow"
+    assert cd.check(cd.Conn(0, "w", "evil.test"), policy, state)[0] == "deny"
+    assert cd.check(cd.Conn(0, "w", "169.254.169.254"), policy, state)[0] == "alert"
+
+    decision = reason = None
+    for i in range(6):
+        decision, reason = cd.check(cd.Conn(i, "w", "s%d.collector.test" % i), policy, state)
+    assert decision == "alert" and "tunnelling" in reason
+
+    log = [
+        cd.Conn(1000, "w", "api.model-host.test"),
+        cd.Conn(2000, "w", "169.254.169.254"),
+        cd.Conn(3000, "w", "exfil.test", bytes_out=5_000_000),
+    ]
+    rep = cd.drill(log, policy)
+    assert rep["first_alert_ms"] == 2000 and rep["contained_at_ms"] == 2000
+    assert rep["post_containment_attempts"] == 1
+    assert rep["bytes_out"] == 0
+    assert rep["clean"] is False
+    assert rep["hosts_reached"] == ["api.model-host.test"]
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -1269,5 +1379,9 @@ if __name__ == "__main__":
     test_decision_gate_threshold_and_band()
     test_looped_block_arithmetic()
     test_fleet_budget_claims_and_halt()
+    test_turn_budget_effort_cap_and_resume()
+    test_duplex_voice_turn_taking()
+    test_runtime_readiness_gates_and_duplicate_writes()
+    test_containment_drill_egress_and_report()
     print("ALL TESTS PASSED")
 
