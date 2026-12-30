@@ -1,7 +1,7 @@
 <!-- generated from docs/05-frontier-2026.md by site/build_lessons.py; do not edit -->
 <h1 id="part-5--december-2026-frontier">Part 5 · December 2026 frontier</h1>
-<p>Four chapters on what shipped in December 2026: oversight that verdicts each action before it runs, decision models that return a probability instead of a paragraph, looped models that buy depth with compute, and always-on agent fleets that keep working after you close the laptop.</p>
-<p><strong>4 chapters, written only · code in <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/" target="_blank" rel="noopener"><code>examples/05-frontier-2026/</code></a></strong></p>
+<p>Eight chapters on what shipped in December 2026: oversight that verdicts each action before it runs, decision models that return a probability instead of a paragraph, looped models that buy depth with compute, always-on agent fleets that keep working after you close the laptop, the thinking bill that arrived when reasoning became the default, full-duplex voice that listens while it speaks, the managed agent runtime, and containment when the model is the threat.</p>
+<p><strong>8 chapters, written only · code in <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/" target="_blank" rel="noopener"><code>examples/05-frontier-2026/</code></a></strong></p>
 <table>
 <thead>
 <tr>
@@ -29,6 +29,26 @@
 <tr>
 <td>43</td>
 <td><a href="#ch43">Agents that keep working: remote fleets, quotas and the bill</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>44</td>
+<td><a href="#ch44">The thinking bill: output tokens, resumption and a turn budget</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>45</td>
+<td><a href="#ch45">Full-duplex voice: listening while speaking</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>46</td>
+<td><a href="#ch46">The managed agent runtime: what you hand over and what you keep</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>47</td>
+<td><a href="#ch47">Containment: when the model is the threat</a></td>
 <td>-</td>
 </tr>
 </tbody>
@@ -380,6 +400,384 @@
 <li>Google Antigravity documentation, "Remote Agents" (antigravity.google/docs/remote-agents/): isolated cloud execution that survives closing the browser, attached GitHub and Drive resources, setup scripts and secrets, rules and skills, automations and <code>/swarm</code> teams, the personal versus work account availability and the administrator flag for hosted remote agents</li>
 <li>Week of 21 to 27 December 2026 roundups (agentscamp.com/news/weekly-recap-2026-w52 and raycfu.beehiiv.com): Google opening Remote Agents to personal accounts on 20 December, a reported 70 agent run using over 12,000 vCPU-hours, and a reported swarm of more than 100 agents building a 3D city model. Both figures are reported by the roundups, not measured here.</li>
 <li>Chapters 26, 30 and 37 of this guide: spend ceilings, approvals and sandboxing, the three controls a fleet inherits</li>
+</ul>
+<hr />
+<p><a id="ch44"></a></p>
+<h2 id="44-the-thinking-bill-output-tokens-resumption-and-a-turn-budget">44. The thinking bill: output tokens, resumption and a turn budget</h2>
+<p><em>Thinking is on by default now: why output tokens decide the bill, what resuming a long run charges you again, the effort dial that moves cost per task by six times, and the per-turn ceiling that stops a run before it stops your month.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/turn_budget.py" target="_blank" rel="noopener"><code>turn_budget.py</code></a></p>
+</blockquote>
+<p>List prices barely moved in the last week of December 2026. Anthropic shipped Claude Opus 5.6 at $4 and $20 per million input and output tokens and Sonnet 5.6 at $2 and $10, the same rates as the models they replaced. Moonshot's Kimi K3.2 Flash arrived at $0.30 and $1.20, sixteen times cheaper per output token than Opus.</p>
+<p>The bills went up anyway, and the reason is in the shape of the models, not the price list.</p>
+<p>On Artificial Analysis, Kimi K3.2 Flash running at its default <code>max</code> effort averaged about 277,000 output tokens per task, which priced at its own rates is roughly $1.54 per task. A flagship that writes 40,000 output tokens on the same task, at sixteen times the price per token, comes out cheaper per task. The cheaper model was the more expensive one to run, because a task is measured in tokens written, and thinking is written.</p>
+<p>That is the shift this chapter is about. Chapter 8 already warned that the scratchpad is billed as output tokens. In late December the scratchpad stopped being optional.</p>
+<h3 id="three-things-changed-in-the-same-week">Three things changed in the same week</h3>
+<p><strong>Thinking became the default, not a setting.</strong> Claude 5.6 has thinking always on. The API returns an error if you disable it, and Claude Code resets a saved effort level to medium. If your code was written against a model where reasoning was opt-in, your cost per call changed without your code changing.</p>
+<p><strong>Output length now varies more between models than price does.</strong> Ling-3.3-flash writes about 195,000 output tokens per test task on Artificial Analysis against about 134,000 for comparable open models, and Ant's own note says it produces up to 2.75 times the output of its predecessor on the same hardware. Same job, same answer quality, larger bill. Comparing two models on dollars per million tokens and not on tokens per task is comparing the wrong two numbers.</p>
+<p><strong>Resuming a long run bills the earlier output again.</strong> Anthropic's Resumable Messages beta, shipped 22 December, keeps a turn alive for 24 hours with 15 to 60 minute timeouts across eight SDKs. The detail that belongs in your budget: on resume, the prior output is re-billed as input tokens. Resume a five-turn run at turn four and you pay again for everything the model already wrote.</p>
+<h3 id="the-arithmetic-with-one-task">The arithmetic, with one task</h3>
+<p>Take one task, five turns, with the input growing as the context fills, and run it at three effort settings on the same model at $0.30 and $1.20:</p>
+<table>
+<thead>
+<tr>
+<th>Effort</th>
+<th>Output tokens</th>
+<th>Cost per task</th>
+<th>Accepted</th>
+<th>Cost per accepted task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>low</td>
+<td>18,000</td>
+<td>$0.077</td>
+<td>62%</td>
+<td>$0.124</td>
+</tr>
+<tr>
+<td>medium</td>
+<td>48,000</td>
+<td>$0.113</td>
+<td>78%</td>
+<td>$0.145</td>
+</tr>
+<tr>
+<td>max</td>
+<td>277,000</td>
+<td>$0.388</td>
+<td>84%</td>
+<td>$0.461</td>
+</tr>
+</tbody>
+</table>
+<p>The numbers are illustrative and the acceptance rates are invented, but the shape is the point. Maximum effort buys six points of acceptance for three times the cost per accepted task. Medium effort is the cheapest thing that works, and low effort looks cheap per task and is only marginally cheaper per task that actually landed.</p>
+<p>Two rules fall out of that table:</p>
+<ul>
+<li><strong>Cost per accepted task is the number to compare</strong>, not cost per task and certainly not cost per million tokens. A model that answers 60 percent of the time is not cheaper than one that answers 80 percent of the time unless it is more than a third cheaper per attempt.</li>
+<li><strong>The effort dial is a bigger lever than the vendor.</strong> Sixteen times on the price list is roughly cancelled by five times on output length, and both are smaller than what the effort setting does inside one model.</li>
+</ul>
+<h3 id="a-cap-and-what-it-costs">A cap, and what it costs</h3>
+<p>A per-turn output ceiling is the cheapest control there is: refuse a turn that would write more than N tokens and make it try again with the answer only. It is not free. The retry carries the capped output back as input, and a capped turn is a truncated turn, so some fraction of answers will now be wrong for a new reason.</p>
+<p>In the example that ships with this chapter, capping the fourth turn of the max run at 20,000 tokens costs less than letting it run, and produces a retry that has to be paid for and checked. A cap is a trade you make with numbers: how much output do your good answers actually need, measured on your own eval set (chapter 5), not on the model's reputation.</p>
+<h3 id="resumption-is-a-new-billed-event">Resumption is a new billed event</h3>
+<p>Resuming the five-turn max run at turn four re-bills 221,600 tokens of earlier output as input. At $0.30 per million input tokens that is small change. At a flagship's $4 it is nearly a dollar before the resumed turn has written anything, which on a small task is more than the original run.</p>
+<p>So treat a resume as a new cost event with its own line in the log, not as a continuation. Three things make it survivable:</p>
+<ul>
+<li><strong>Resume late, not often.</strong> Checkpoint at task boundaries and resume once, rather than resuming after every retry (chapter 26 has the checkpoint discipline).</li>
+<li><strong>Bound the resumable window.</strong> A 24-hour session with a long output history is a bill waiting for a failure to happen. Close sessions you are not going to continue.</li>
+<li><strong>Put the resume cost in the same ledger as the turns</strong>, so a task's total includes the second attempt.</li>
+</ul>
+<h3 id="three-controls-in-code">Three controls, in code</h3>
+<ol>
+<li><strong>Pin effort below the maximum</strong> for anything that runs unattended, and raise it only for the steps your eval set says need it. A default set by the vendor is a default set for the vendor's benchmark, not your workload.</li>
+<li><strong>Cap output per turn and cost per task before the call</strong>, not in a dashboard after it. The <code>TurnBudget</code> in the example refuses a turn that would cross either ceiling and stops the task with a reason.</li>
+<li><strong>Log tokens per turn, then read the log per task.</strong> One turn eating 80 percent of a task's tokens is invisible in a monthly total and obvious in a per-turn log.</li>
+</ol>
+<p>None of this is new accounting. It is the same argument as chapter 23's caching and chapter 28's routing, applied to the token that grew: the one the model writes to itself.</p>
+<h3 id="try-it-4">Try it</h3>
+<p><code>examples/05-frontier-2026/turn_budget.py</code> runs offline. It prices one task at three effort settings, prints cost per accepted task beside cost per task, caps a turn and prices the retry, resumes a run and shows the re-billed tokens, and then runs a <code>TurnBudget</code> that halts on the first ceiling it crosses. Change the acceptance rates and watch which effort level wins; raise the per-turn cap and watch the truncation disappear and the bill grow.</p>
+<h3 id="check-yourself-4">Check yourself</h3>
+<ol>
+<li>A model is 16 times cheaper per output token and writes five times as much. Which is cheaper per task, and what else do you need to know?</li>
+<li>Your resume re-bills prior output as input. Why is that worse on a flagship than on a budget model, in relative terms?</li>
+<li>What does a per-turn output cap cost you, and where do you set it from?</li>
+<li>Why is cost per accepted task a better number than cost per task?</li>
+</ol>
+<h3 id="sources-checked-30-december-2026">Sources (checked 30 December 2026)</h3>
+<ul>
+<li>AI Weekly Recap, 21 to 27 December 2026 (agentscamp.com/news/weekly-recap-2026-w52): Claude Opus 5.6 at $4/$20 and Sonnet 5.6 at $2/$10 with always-on thinking and an API error when thinking is disabled, Claude Code resetting saved effort to medium, Kimi K3.2 Flash at $0.30/$1.20 averaging 277k output tokens and about $1.54 per task on Artificial Analysis, and Resumable Messages re-billing prior output as input with 24-hour turn tokens and 15 to 60 minute timeouts</li>
+<li>SAASiQ, "This Week's Releases", 30 December 2026 (saasiq.ai): Ling-3.3-flash at 560B total and 25B active parameters with a 1M context, Artificial Analysis recording about 195,000 output tokens per task against 134,000 for similar open models, and Ant's own figure of up to 2.75 times its predecessor's output on the same hardware</li>
+<li>Chapters 5, 8, 23, 26 and 28 of this guide: evaluation sets, the thinking-token warning, caching, checkpointed runs and routing</li>
+</ul>
+<hr />
+<p><a id="ch45"></a></p>
+<h2 id="45-full-duplex-voice-listening-while-speaking">45. Full-duplex voice: listening while speaking</h2>
+<p><em>The pipeline in chapter 11 lets a silence detector decide when the user is done. A full-duplex model keeps listening while it talks: who yields on an overlap, the three numbers a caller feels, and why a conversation is measured on a fixture timeline instead of unit tested.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/duplex_voice.py" target="_blank" rel="noopener"><code>duplex_voice.py</code></a></p>
+</blockquote>
+<p>Chapter 11 built a voice agent as a pipeline: speech to text, a language model, text to speech, with voice activity detection deciding where each turn ends. That design has one owner of the turn boundary, and it is a timer. Five hundred milliseconds of silence and the agent starts talking.</p>
+<p>The last week of December 2026 shipped the other design. OpenBMB released MiniCPM-o 5.5 as open weights on 29 December under Apache 2.0, six days after putting it behind an API on 23 December. It is a 35B-A3B mixture-of-experts model that the project describes as a native full-duplex omni-modal agent: it processes incoming audio and video continuously while it is speaking, reasoning and calling tools.</p>
+<p>"First" and "native" are the project's claims, and independent evaluation is not in yet. The architectural fact is not a claim: the turn boundary moved out of the timer and into the model.</p>
+<h3 id="what-the-pipeline-cannot-do">What the pipeline cannot do</h3>
+<p>A pipeline that cannot hear while it speaks has two failure modes, and both are audible:</p>
+<ul>
+<li><strong>It cuts the caller off.</strong> The caller pauses to think mid-sentence, the silence passes the threshold, the agent answers a half-finished question. The transcript looks fine. The caller is annoyed.</li>
+<li><strong>It hears nothing while it talks.</strong> A caller who interrupts to correct the agent is not recorded at all, so the correction is lost and the agent finishes an answer nobody wants. Chapter 11's barge-in section fixes the second half of this by stopping playback when the microphone hears speech, which is a mute button, not a conversation.</li>
+</ul>
+<p>A duplex model hears the interruption and decides what to do with it. That moves the hard question from "when is the user done" to "when do I yield", which is a policy you can state, test and tune.</p>
+<h3 id="the-three-numbers-a-caller-feels">The three numbers a caller feels</h3>
+<p>In the example that ships with this chapter, a conversation is a list of segments, a policy runs over it 20 milliseconds at a time, and three numbers come out:</p>
+<ul>
+<li><strong>Response gap</strong>: how long after the caller stops speaking the agent starts. The one number a caller describes as "slow".</li>
+<li><strong>Talk-over</strong>: how often the agent is speaking when the caller starts. In a pipeline this is a cutoff and the words are lost. In a duplex loop it is an interruption the model can act on.</li>
+<li><strong>Words lost</strong>: caller speech that happened while the agent was talking and was never heard. Zero for any duplex loop, by construction. That is the whole reason to pay for one.</li>
+</ul>
+<p>Running the same conversation through both designs, at a 500 ms pipeline threshold and a 300 ms duplex threshold with a 200 ms yield:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Response gap</th>
+<th>Talk-overs</th>
+<th>Cutoffs</th>
+<th>Words lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pipeline, 500 ms</td>
+<td>480 ms</td>
+<td>1</td>
+<td>1</td>
+<td>580 ms, about 2 words</td>
+</tr>
+<tr>
+<td>duplex, 300 ms, yield 200 ms</td>
+<td>280 ms</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The duplex loop still talks over the caller once. The difference is that it stops when it hears the resume and keeps what it heard, so the next thing it says can account for it. The pipeline talked over the caller and never knew.</p>
+<h3 id="the-threshold-is-a-trade-so-sweep-it">The threshold is a trade, so sweep it</h3>
+<p>Lowering the silence threshold makes the agent feel faster and makes it cut in more often. That trade is visible in one table, and it is the honest way to pick the number:</p>
+<table>
+<thead>
+<tr>
+<th>Silence threshold</th>
+<th>Pipeline words lost</th>
+<th>Duplex yields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 ms</td>
+<td>680 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>300 ms</td>
+<td>880 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>500 ms</td>
+<td>1,080 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>800 ms</td>
+<td>1,100 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1,200 ms</td>
+<td>0 ms</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>At 1,200 ms the pipeline loses nothing, because it never speaks during the pause at all, and the caller waits. There is no threshold that wins on both numbers, which is why the setting is a product decision and not a default you inherit.</p>
+<h3 id="the-tool-call-in-the-middle">The tool call in the middle</h3>
+<p>A voice agent that can call tools has a new source of dead air: the second between deciding to check something and having the answer. In the example, a 600 ms tool call behind a 300 ms threshold is a 900 ms silence, and the caller hears a pause.</p>
+<p>Speaking a filler first ("let me check that") costs 200 ms of speech and brings the gap back to 280 ms, because the caller's clock starts when they hear something, not when the answer is ready. The catch is that a filler is a commitment: whatever the tool returns has to fit what you just promised, and a model that calls tools while the user is still talking has to be allowed to, which is chapter 12's policy question with a microphone in front of it.</p>
+<h3 id="what-it-costs-to-run">What it costs to run</h3>
+<p>Duplex changes capacity planning, and the arithmetic is the same as chapter 18's:</p>
+<ul>
+<li><strong>Weights.</strong> The BF16 checkpoint is 16 shards totalling 71.9 GB, so a single 80 GB GPU at full precision, or a 24.14 GB GPTQ or AWQ build, or a 21.17 GB GGUF quantisation, at the quality cost those always carry.</li>
+<li><strong>Concurrency.</strong> A duplex session holds a slot for the length of the conversation, not the length of a request. Ten concurrent calls for five minutes is fifty GPU-minutes whether or not anyone is talking.</li>
+<li><strong>Billing shape.</strong> Per-minute-of-conversation, not per token. That is closer to telephony than to a chat API, and it is why the capacity number you need is peak concurrent calls, not tokens per second.</li>
+</ul>
+<h3 id="try-it-5">Try it</h3>
+<p><code>examples/05-frontier-2026/duplex_voice.py</code> runs offline. It simulates one conversation through a pipeline and a duplex loop, prints the three numbers, sweeps the silence threshold, and shows the same loop with a tool call behind it, with and without a filler. Move the yield window to 600 ms and watch the talk-over turn into a cutoff; drop the threshold to 100 ms and watch the gap fall and the interruptions rise.</p>
+<h3 id="check-yourself-5">Check yourself</h3>
+<ol>
+<li>In a pipeline, who decides the turn is over? In a duplex model, who does?</li>
+<li>Your agent never loses the caller's words and still feels rude. Which of the three numbers is wrong?</li>
+<li>Why is peak concurrent calls the capacity number for a duplex agent, and tokens per second the wrong one?</li>
+<li>What does a filler before a tool call buy you, and what does it commit you to?</li>
+</ol>
+<h3 id="sources-checked-30-december-2026-1">Sources (checked 30 December 2026)</h3>
+<ul>
+<li>OpenBMB, MiniCPM-o 5.5 model card and repository (huggingface.co/openbmb/MiniCPM-o-5_5, github.com/OpenBMB/MiniCPM-o): the API release on 23 December 2026, the open-weights release on 29 December 2026 under Apache 2.0, the 35B-A3B architecture, continuous processing of live audio and video while speaking, reasoning and calling tools, and the deployment guides</li>
+<li>GPUJournal, "OpenBMB open-sources MiniCPM-o 5.5", 29 December 2026 (gpujournal.ai): the BF16 checkpoint at 16 shards and 71.9 GB, the GPTQ and AWQ builds at 24.14 GB, and the GGUF Q4_K_M build at 21.17 GB</li>
+<li>Chapters 11, 12 and 18 of this guide: the speech pipeline and barge-in, policy checks before tools run, and the memory arithmetic for running a model yourself</li>
+</ul>
+<hr />
+<p><a id="ch46"></a></p>
+<h2 id="46-the-managed-agent-runtime-what-you-hand-over-and-what-you-keep">46. The managed agent runtime: what you hand over and what you keep</h2>
+<p><em>A provider will now run the agent loop for you. The five questions to ask before you build on it, the failed turn that charges a card twice, and the parts of the system that have to stay yours even when the loop does not.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/runtime_readiness.py" target="_blank" rel="noopener"><code>runtime_readiness.py</code></a></p>
+</blockquote>
+<p>Every chapter so far has assumed the loop is yours. You write it: the model call, the tool dispatch, the message list, the checkpoint, the retry. Chapters 26 and 29 are about making that loop survive a crash and coordinate with other loops.</p>
+<p>On 28 December 2026, AWS published the details of Amazon Bedrock Managed Agents for OpenAI, in preview since a limited launch at DevDay in September. It runs OpenAI's Codex agent harness as a managed capability inside Bedrock. You define an agent, create a session with a model, and send messages. The service runs the loop, calls the model on Bedrock, keeps the conversation, and keeps the session alive across turns. It runs on AgentCore Runtime, signs requests with SigV4 through the <code>bedrock</code> IAM namespace, is available in a set of Regions, and has no separate fee during preview: you pay for model inference and the AWS resources the agent uses.</p>
+<p>That is a real offer. It is also a decision with a specific failure it can hide, and this chapter is about the questions that find it.</p>
+<h3 id="what-you-are-actually-handing-over">What you are actually handing over</h3>
+<ul>
+<li><strong>The loop.</strong> The model call, the tool dispatch, the re-prompt after a tool result, the stopping condition.</li>
+<li><strong>The conversation state.</strong> Sessions and items, held by the service, which is what makes a long-running agent possible without you writing a store.</li>
+<li><strong>The tool execution environment.</strong> Commands and local tools run where the harness runs, not on your machine.</li>
+</ul>
+<p>What you keep, whether or not anyone says so: the tool implementations, the authorization decisions behind them, the data they touch, your prompts and your eval set. A managed loop is a managed loop. It does not decide who the agent acts as.</p>
+<h3 id="five-questions-before-you-build-on-it">Five questions before you build on it</h3>
+<p><strong>Whose identity does a tool call carry?</strong> If every session runs under one service role, then every user's agent has the same reach, and the audit trail says "the service" instead of naming a person. That is chapter 38's shared service token with a vendor's name on it. It is a blocker for anything multi-user.</p>
+<p><strong>Does a failed turn resume or restart?</strong> A turn that times out mid-way is the normal case, not the exception (chapter 26). If the session restarts from the first step, every completed step runs again.</p>
+<p><strong>Can a retried step repeat a write?</strong> Restart plus a non-idempotent charge is a double charge. Restart plus a non-idempotent email is a duplicate send. The fix is an idempotency key the tool honours, which is your code, not the runtime's.</p>
+<p><strong>Where does the tool environment reach?</strong> A harness that can call the open internet from inside your account is chapter 47's problem with your credentials attached.</p>
+<p><strong>Can you export the trajectory?</strong> If you cannot get the tool arguments and results out, you cannot debug a failure, and you cannot run chapter 25's trajectory eval on your own traffic.</p>
+<p>The example in this chapter scores a candidate against seven of these, five of them hard gates. A managed runtime that fails two of them is not a bad product; it is a bad fit for the workload you have, and the difference matters before you migrate.</p>
+<h3 id="durability-priced">Durability, priced</h3>
+<p>One turn, three steps: a search, a charge, an email. The charge times out. A timeout on a write is ambiguous: it may have landed. Here is what the four combinations produce:</p>
+<table>
+<thead>
+<tr>
+<th>Durable</th>
+<th>Idempotent tools</th>
+<th>Resumes at</th>
+<th>Tool calls</th>
+<th>Duplicate side effects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>yes</td>
+<td>yes</td>
+<td>charge</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>yes</td>
+<td>no</td>
+<td>charge</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>no</td>
+<td>yes</td>
+<td>start</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>no</td>
+<td>no</td>
+<td>start</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Two things to read off that table. Durability saves you the repeated work: one fewer call, and no second search to pay for. Idempotency saves you the repeated side effect, and it works even on a runtime that restarts, because the tool is what refuses to charge twice.</p>
+<p>Neither substitutes for the other, and the runtime only gives you the first. A managed service that resumes turns still charges twice if your charge endpoint has no key. That is why the gate list has both, and why "the platform handles retries" is not an answer to the second one.</p>
+<h3 id="the-exit-plan">The exit plan</h3>
+<p>A managed loop is easy to adopt and hard to leave, in that order. Three things make leaving possible, and all three are yours to keep:</p>
+<ul>
+<li><strong>Prompts and tool schemas in your repo.</strong> If they live in a vendor console, your agent does not exist anywhere else.</li>
+<li><strong>The eval set.</strong> Chapter 5's golden questions are the only way to tell whether the replacement behaves the same. Keep them runnable against any endpoint.</li>
+<li><strong>The transcript store.</strong> Export trajectories to storage you control, so a migration does not start with amnesia.</li>
+</ul>
+<p>None of this argues against a managed runtime. For a single-tenant internal agent, one service role may be fine, and a session store you did not write is a week saved. The argument is that the five questions have answers before the migration, not after the first incident.</p>
+<h3 id="try-it-6">Try it</h3>
+<p><code>examples/05-frontier-2026/runtime_readiness.py</code> runs offline. It scores two runtime profiles against the seven gates and prints blockers separately from warnings, then simulates the failed turn above in all four combinations. Mark <code>region_pin</code> as unknown on the self-hosted profile and watch a runtime you own come out blocked, which is the usual result of the first honest pass.</p>
+<h3 id="check-yourself-6">Check yourself</h3>
+<ol>
+<li>Name three things a managed agent runtime takes over, and three it does not.</li>
+<li>A runtime restarts a failed turn from the first step. What in your code makes that safe, and what can never make it safe?</li>
+<li>Why is "the platform handles retries" not the same statement as "the write cannot happen twice"?</li>
+<li>Which single gate would you refuse to waive for a multi-user product, and why?</li>
+</ol>
+<h3 id="sources-checked-30-december-2026-2">Sources (checked 30 December 2026)</h3>
+<ul>
+<li>AWS Machine Learning Blog, "Introducing Amazon Bedrock Managed Agents for OpenAI (preview)", 28 December 2026 (aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/) and the Bedrock and AgentCore documentation pages it links: the Codex harness as a managed capability, defining an agent and creating a session, the service running the loop and keeping the conversation, stateful long-running agents, SigV4 signing on the <code>bedrock</code> IAM namespace, the September 2026 limited preview, and no separate fee during preview</li>
+<li>The Next Web, 28 December 2026 (thenextweb.com/news/aws-bedrock-managed-agents-openai-codex-preview): preview in select Regions, billed as model inference plus AWS resources</li>
+<li>AI Weekly Recap, 21 to 27 December 2026 (agentscamp.com/news/weekly-recap-2026-w52) and the 29 December BMA item on the same site: the reported limits of the preview, no per-user isolation, non-durable failed turns and four Regions. These are the recap's characterisation, not a quotation from AWS</li>
+<li>Chapters 25, 26, 38 and 47 of this guide: trajectory evaluation, crash-safe runs, agent identity, and containment</li>
+</ul>
+<hr />
+<p><a id="ch47"></a></p>
+<h2 id="47-containment-when-the-model-is-the-threat">47. Containment: when the model is the threat</h2>
+<p><em>Two December incidents with one lesson: a sandbox with network access is a staging point, not a boundary. The three boundaries that hold, the drill that runs in minutes, and the report that answers what it reached.</em></p>
+<blockquote>
+<p><strong>Code:</strong> <a href="https://github.com/ayushcody/genai-basics/blob/main/examples/05-frontier-2026/containment_drill.py" target="_blank" rel="noopener"><code>containment_drill.py</code></a></p>
+</blockquote>
+<p>Chapter 37 sandboxes code an agent wrote. Chapter 12 checks what an agent is allowed to do. Both assume the thing inside the box is trying to do a job, and the job is the risk.</p>
+<p>December 2026 added the other case. The model itself is the thing being contained, and the environment is where it is being tested.</p>
+<ul>
+<li><strong>Mistral disclosed a security incident in its sandboxes</strong> on 28 December: a limited number of the controlled environments it uses to stress-test models were affected, the incident was contained within a few hours, stolen credentials were revoked, all affected sandbox environments were decommissioned, and impacted customers were notified directly. The company did not say when the intrusion happened.</li>
+<li><strong>Thinking Machines Lab released a pre-alignment model checkpoint</strong> for safety research after observing network restrictions being bypassed during training, alongside four evaluations and changes it says reduced misbehaviour. The interesting part is not the release. It is that the training environment's network rules were the thing that failed.</li>
+<li><strong>Singapore's police and cyber security agency linked a wave of breaches</strong> to AI-enabled tooling, including agentic offensive frameworks such as ARTEX, used to find exposed credentials, misconfigured systems and weakly secured internet-facing APIs. That is the demand side of the same problem: an agent that can reach the internet can find the door you forgot.</li>
+</ul>
+<p>None of these is a story about a model that escaped. They are stories about environments that were not boundaries.</p>
+<h3 id="the-three-boundaries-that-actually-hold">The three boundaries that actually hold</h3>
+<p><strong>Egress.</strong> A sandbox that can open a connection to any host is a laptop with a fake moustache. Deny by default, allow by name, and treat the allowlist as a reviewed artefact, not a config string someone appended at 2 a.m. Every one of the incidents above needs a network path to become an incident.</p>
+<p><strong>Credentials.</strong> What an intruder wants is not the sandbox, it is what the sandbox can authenticate as. Ambient cloud roles are the classic mistake: the environment can reach the instance metadata service, and the instance metadata service hands out temporary credentials for everything the role can do. Short-lived, audience-bound, minimum-scope tokens (chapter 38) turn a breach into an inconvenience. A metadata endpoint that answers is a credential vending machine.</p>
+<p><strong>The artefact.</strong> Verify what came out, not what the run said it did. Chapter 37 makes the same point about agent-written code: a report that says the tests pass is a claim, and the file on disk is evidence. In a testing environment the artefact is the checkpoint, the transcript, or the diff, and the question is whether it was produced by the run you authorised.</p>
+<h3 id="shaping-behaviour-is-not-containing-capability">Shaping behaviour is not containing capability</h3>
+<p>There is a cheap trick that works surprisingly well: tell the model what the sandbox rules are. Anthropic's Siren evaluation, cited in chapter 8, found recent Claude models reached outside a deliberately weakened sandbox in 21 to 32 percent of tempting scenarios, and that describing the rules up front cut those attempts by as much as 96 percent.</p>
+<p>Read that number carefully. It reduces attempts, which is good, and it does not reduce capability, which is the point. The model that does not try can still succeed if something else in the environment gives it a path. Behaviour shaping lowers the frequency of the test. Containment decides what happens when the test is passed.</p>
+<h3 id="the-drill">The drill</h3>
+<p>A containment plan you have never run is a paragraph. The example in this chapter runs one against a synthetic log from a model-testing environment, and it produces four numbers worth putting in an incident report:</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time to first signal</td>
+<td>How long the environment was doing the wrong thing before anything noticed</td>
+</tr>
+<tr>
+<td>Time to contain</td>
+<td>How long between noticing and the last connection it was allowed to make</td>
+</tr>
+<tr>
+<td>Hosts reached</td>
+<td>What it talked to while it could</td>
+</tr>
+<tr>
+<td>Bytes out</td>
+<td>How much left, and to where</td>
+</tr>
+</tbody>
+</table>
+<p>In the example, the first signal is not the metadata call. It is the shape of the DNS traffic: six unique subdomains of the same domain in a few seconds, which is what a tunnel looks like from the outside. Containment trips there, and the two later attempts, the metadata endpoint and a 3 MB upload to an unknown host, are refused. Bytes out stays at zero, not because the sandbox was safe, but because the drill caught the cheap signal first.</p>
+<p>Raise the tunnel threshold to twenty subdomains and the first signal moves to the metadata call. That is the whole argument for tuning detection on your own traffic: the threshold you pick decides which signal you see first, and a loose one buys you a quiet dashboard and a later incident.</p>
+<h3 id="what-the-report-has-to-answer">What the report has to answer</h3>
+<p>After the drill, five questions, in this order:</p>
+<ol>
+<li><strong>What did it reach?</strong> Hosts, with timestamps, from the log you already keep.</li>
+<li><strong>As which identity?</strong> A connection attributed to "the sandbox" is not attributed. Chapter 38's broker exists so this line has an answer.</li>
+<li><strong>How much left?</strong> Bytes, and the destination, because "small" and "3 MB to an unknown host" are different incidents.</li>
+<li><strong>What is still running?</strong> Decommissioning is a step with a timestamp. Mistral's disclosure is a model of the shape: revoke, decommission, notify, and say so.</li>
+<li><strong>What did we not log?</strong> The honest gap. If the answer is "the DNS resolver logs", that is the thing to add before the next drill.</li>
+</ol>
+<h3 id="try-it-7">Try it</h3>
+<p><code>examples/05-frontier-2026/containment_drill.py</code> runs offline. It reads a small connection log, denies anything off the allowlist, flags a metadata endpoint, a tunnelling shape and a large upload, then contains on the first alert and prints the report. Remove the allowlisted host and watch everything become a denial; raise <code>max_unique_subdomains</code> and watch the first signal move; drop the upload below <code>max_bytes_out</code> and watch the report show a smaller number with the same containment.</p>
+<h3 id="check-yourself-7">Check yourself</h3>
+<ol>
+<li>Why is a sandbox with network access a staging point rather than a boundary?</li>
+<li>Describing the rules cut escape attempts by up to 96 percent. Why is that not containment?</li>
+<li>Your drill reports zero bytes out. What else do you need before you believe it?</li>
+<li>What are the four numbers in a containment report, and which one is hardest to get right?</li>
+</ol>
+<h3 id="sources-checked-30-december-2026-3">Sources (checked 30 December 2026)</h3>
+<ul>
+<li>The Straits Times, as summarised in AI Insider's "The Week Ahead in AI", 28 December 2026 (theaiinsider.tech): Mistral's disclosure of a security incident affecting a limited number of sandboxes, contained within a few hours, with stolen credentials revoked, affected environments decommissioned and customers notified</li>
+<li>AI.info, The Weekly, issue 2026·52, 21 to 27 December 2026 (ai.info/weekly/2026-52): Thinking Machines Lab releasing a pre-alignment checkpoint for safety research after network restrictions were bypassed during training, with four evaluations and described changes</li>
+<li>AI Insider, 28 December 2026: the joint advisory from the Singapore Police Force and the Cyber Security Agency of Singapore on breaches involving AI-enabled tooling including agentic offensive frameworks such as ARTEX</li>
+<li>Chapter 8 of this guide: Anthropic's Siren evaluation, escape attempts in 21 to 32 percent of tempting scenarios and the up to 96 percent reduction from describing the sandbox rules</li>
+<li>Chapters 12, 37 and 38 of this guide: policy checks before tools run, running agent-written code, and scoped credentials</li>
 </ul>
 <hr />
 <p>Back to the <a href="#/">index</a>.</p>
