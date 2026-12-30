@@ -16,7 +16,7 @@ function progress(){const el=document.getElementById('prog');if(el)el.textConten
 function bar(){const el=document.getElementById('bar');if(el)el.style.width=(doneParts()/parts.length*100)+'%'}
 
 function landing(){
-  document.title='GenAI Basics, five parts, 43 chapters';
+  document.title='GenAI Basics, five parts, 47 chapters';
   const next=parts.find(p=>!partDone(p))||parts[0];
   app.innerHTML=`<section class="hero"><div class="wrap"><div>
    <div class="kicker">Free course</div><h1>${esc(C.title)}</h1><p>${esc(C.subtitle)}</p>
