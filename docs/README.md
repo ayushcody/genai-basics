@@ -8,7 +8,7 @@ The course is five documents, one per part, instead of forty-three separate file
 | [2. Going further](02-going-further.md) | 8-18 | The model landscape, embeddings, production habits, voice, guarding actions, reasoning and multimodal input, the capstone, image and video, coding with AI, MCP, and running models locally. |
 | [3. In production](03-in-production.md) | 19-31 | Context engineering, agentic RAG, computer use, tracing, caching, memory, testing agents, durable runs, structured outputs, routing, multi-agent systems, human approval and data privacy. |
 | [4. Evaluation and safety](04-evaluation-and-safety.md) | 32-39 | Retrieval and online evaluation, documents into data, red-teaming, tool design, sandboxing, agent identity and synthetic test data. |
-| [5. December 2026 frontier](05-frontier-2026.md) | 40-43 | Oversight at the moment of action, decision models, looped models and always-on agent fleets. |
+| [5. December 2026 frontier](05-frontier-2026.md) | 40-47 | Oversight at the moment of action, decision models, looped models, always-on agent fleets, the thinking bill, full-duplex voice, managed agent runtimes and containment. |
 
 ## Chapters
 
@@ -63,16 +63,20 @@ The course is five documents, one per part, instead of forty-three separate file
 38. [Who the agent acts as](04-evaluation-and-safety.md#ch38)
 39. [Synthetic test data](04-evaluation-and-safety.md#ch39)
 
-**Part 5: December 2026 frontier (chapters 40-43)**
+**Part 5: December 2026 frontier (chapters 40-47)**
 
 40. [Oversight at the moment of action](05-frontier-2026.md#ch40)
 41. [Decision models](05-frontier-2026.md#ch41)
 42. [Looped models](05-frontier-2026.md#ch42)
 43. [Agents that keep working](05-frontier-2026.md#ch43)
+44. [The thinking bill](05-frontier-2026.md#ch44)
+45. [Full-duplex voice](05-frontier-2026.md#ch45)
+46. [The managed agent runtime](05-frontier-2026.md#ch46)
+47. [Containment](05-frontier-2026.md#ch47)
 
 ## Chapter anchors
 
-Every chapter keeps a stable anchor, `ch01` to `ch43`, on its heading. A link to a chapter is the document plus the anchor:
+Every chapter keeps a stable anchor, `ch01` to `ch47`, on its heading. A link to a chapter is the document plus the anchor:
 
 - chapter 20: [`docs/03-in-production.md#ch20`](03-in-production.md#ch20)
 - chapter 7: [`docs/01-foundations.md#ch07`](01-foundations.md#ch07)
