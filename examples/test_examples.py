@@ -1334,6 +1334,92 @@ def test_containment_drill_egress_and_report():
     assert rep["hosts_reached"] == ["api.model-host.test"]
 
 
+def test_spec_decode_acceptance_and_batch():
+    import spec_decode as sd
+
+    assert abs(sd.acceptance_length(1.0, 5) - 6.0) < 1e-9
+    assert abs(sd.acceptance_length(0.0, 5) - 1.0) < 1e-9
+    assert sd.acceptance_length(0.5, 0) == 1.0
+    assert sd.acceptance_length(0.8, 10) > sd.acceptance_length(0.6, 10)
+    assert sd.acceptance_length(0.8, 20) > sd.acceptance_length(0.8, 10)
+
+    # a measured acceptance length maps back to a per-position probability
+    p = sd.implied_p(8.18, 15)
+    assert abs(sd.acceptance_length(p, 15) - 8.18) < 1e-6
+    assert 0.85 < p < 0.95
+
+    # at batch 1 the check is nearly free, so a draft wins
+    assert sd.speedup(sd.BIG, 1) > 2.5
+    assert sd.speedup(sd.BIG, 1, 15, sd.implied_p(8.18, 15)) > sd.speedup(sd.BIG, 1)
+
+    # the same draft at a large batch loses to plain decoding
+    assert sd.speedup(sd.BIG, 128) < 1.0
+    assert sd.spec_tps(sd.BIG, 128) < sd.plain_tps(sd.BIG, 128)
+
+    # the best draft length falls as the batch grows
+    k1, gain1 = sd.best_k(sd.BIG, 1)
+    k64, gain64 = sd.best_k(sd.BIG, 64)
+    assert k1 > k64
+    assert gain1 > gain64
+
+    # break-even rises with a more expensive draft
+    cheap = sd.break_even_length(sd.BIG, 1, 15)
+    same_size = sd.Server("same", sd.BIG.target_read_ms, sd.BIG.target_token_ms,
+                          draft_read_ms=sd.BIG.target_read_ms, draft_token_ms=0.08, k=15)
+    assert sd.break_even_length(same_size, 1, 15) > cheap
+    assert abs(sd.break_even_length(same_size, 1, 15) - 2.0) < 0.05
+
+    # throughput at batch 1 is close to the acceptance-length ceiling
+    assert sd.spec_tps(sd.BIG, 1) / sd.acceptance_length(0.76, 15) > 20
+
+
+def test_training_budget_arithmetic():
+    import training_budget as tb
+
+    small = tb.Run("small", 1e9, 1e9, 1e12, 0.5, 1e15, 2.0, 100)
+    assert abs(tb.flops(small) - 6e21) < 1e6
+    assert abs(tb.tokens_per_param(small) - 1000.0) < 1e-9
+
+    hours = tb.gpu_hours(small)
+    assert abs(hours - 6e21 / (1e15 * 0.5 * 3600)) < 1e-6
+    # utilization and chip-hours move in opposite directions
+    assert abs(tb.gpu_hours(small, 1.0) * 2 - tb.gpu_hours(small, 0.5)) < 1e-6
+    assert abs(tb.cost(small) - hours * 2.0) < 1e-9
+    assert abs(tb.wall_days(small) - hours / 100 / 24) < 1e-9
+    try:
+        tb.gpu_hours(small, 0)
+        raise AssertionError("zero MFU should be refused")
+    except ValueError:
+        pass
+
+    # the published River-1-Base run reproduces its own FLOPs
+    assert abs(tb.flops(tb.RIVER) - 4.88e24) / 4.88e24 < 0.01
+    assert abs(tb.tokens_per_param(tb.RIVER) - 292.0) < 1.0
+    # the ideal bill at the headline MFU is smaller than the published one
+    assert tb.gpu_hours(tb.RIVER) < tb.RIVER_BILLED_GPU_HOURS
+    assert tb.cost(tb.RIVER) < tb.RIVER_PUBLISHED_COST
+    # and the published bill implies a lower utilization across every stage
+    implied = tb.implied_mfu_from_hours(tb.RIVER, tb.RIVER_BILLED_GPU_HOURS)
+    assert 0.35 < implied < 0.45 < tb.RIVER.mfu
+    billed_mfu = tb.implied_mfu_from_hours(tb.RIVER, tb.RIVER_BILLED_GPU_HOURS)
+    billed_cost = tb.cost(tb.RIVER, billed_mfu)
+    assert abs(billed_cost - tb.RIVER_BILLED_GPU_HOURS * tb.RIVER.price_per_gpu_hour) < 1.0
+    per_million = tb.cost_per_million_tokens(tb.RIVER, billed_mfu)
+    assert abs(per_million - 0.49) < 0.01
+    assert abs(per_million - tb.RIVER_PUBLISHED_COST / (tb.RIVER.tokens / 1e6)) < 0.01
+
+    # a budget converts back to the utilization it requires
+    budget = 5e6
+    needed = tb.mfu_for_budget(tb.RIVER, budget)
+    assert abs(tb.cost(tb.RIVER, needed) - budget) / budget < 1e-6
+    assert tb.mfu_for_budget(tb.RIVER, 1e6) > 1.0
+
+    # active parameters drive training FLOPs, total parameters do not
+    moe = tb.Run("moe", 52.8e9, 2.66e12, 1e12, 0.5, 1e15, 2.0, 100)
+    dense = tb.Run("dense", 52.8e9, 52.8e9, 1e12, 0.5, 1e15, 2.0, 100)
+    assert tb.flops(moe) == tb.flops(dense)
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -1383,5 +1469,7 @@ if __name__ == "__main__":
     test_duplex_voice_turn_taking()
     test_runtime_readiness_gates_and_duplicate_writes()
     test_containment_drill_egress_and_report()
+    test_spec_decode_acceptance_and_batch()
+    test_training_budget_arithmetic()
     print("ALL TESTS PASSED")
 
