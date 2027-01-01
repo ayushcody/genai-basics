@@ -652,5 +652,4 @@ After the drill, five questions, in this order:
 
 ---
 
-Back to the [index](README.md).
-
+**Next:** [Part 6 · January 2027](06-january-2027.md)
