@@ -69,5 +69,9 @@ window.COURSE = {
       { id: "ch46", n: 46, title: "The managed agent runtime", heading: "The managed agent runtime: what you hand over and what you keep", dek: "A provider will now run the agent loop for you. The five questions to ask before you build on it, the failed turn that charges a card twice, and the parts of the system that stay yours.", video: "", dur: 0 },
       { id: "ch47", n: 47, title: "Containment", heading: "Containment: when the model is the threat", dek: "Two December incidents with one lesson: a sandbox with network access is a staging point, not a boundary. The three boundaries that hold, the drill that runs in minutes, and the report that answers what it reached.", video: "", dur: 0 },
     ] },
+    { id: "p6", n: 6, title: "January 2027", doc: "06-january-2027.md", blurb: "Speculative decoding that turns spare memory bandwidth into latency, and the arithmetic behind a frontier training run: FLOPs, MFU, chip-hours and the bill.", chapters: [
+      { id: "ch48", n: 48, title: "Speculative decoding", heading: "Speculative decoding: fifteen guesses and one check", dek: "A draft model proposes the next tokens, the target verifies them in one pass, and the answer is unchanged. The speedup comes from one number, the acceptance length, and it shrinks to nothing as your batch grows.", video: "", dur: 0 },
+      { id: "ch49", n: 49, title: "What a training run costs", heading: "What a training run costs: chip-hours, MFU and the $7.5M model", dek: "River-1-Base is 2.66 trillion parameters trained on 15.42 trillion tokens by four people in about sixty days. Four numbers turn that sentence into a bill, and all four fit on a napkin.", video: "", dur: 0 },
+    ] },
   ]
 };

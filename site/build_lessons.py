@@ -2,7 +2,7 @@
 """Render the five documents in docs/ into the HTML the course site shows.
 
 Run after editing anything in docs/:   python3 site/build_lessons.py
-Output: site/lessons/p1.html ... p5.html (do not edit those by hand).
+Output: site/lessons/p1.html ... p6.html (do not edit those by hand).
 """
 import os, re, glob
 import markdown
@@ -16,6 +16,7 @@ DOCS = [
     ("p3", "03-in-production.md"),
     ("p4", "04-evaluation-and-safety.md"),
     ("p5", "05-frontier-2026.md"),
+    ("p6", "06-january-2027.md"),
 ]
 
 

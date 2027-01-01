@@ -16,7 +16,7 @@ function progress(){const el=document.getElementById('prog');if(el)el.textConten
 function bar(){const el=document.getElementById('bar');if(el)el.style.width=(doneParts()/parts.length*100)+'%'}
 
 function landing(){
-  document.title='GenAI Basics, five parts, 47 chapters';
+  document.title='GenAI Basics, '+parts.length+' parts, '+all.length+' chapters';
   const next=parts.find(p=>!partDone(p))||parts[0];
   app.innerHTML=`<section class="hero"><div class="wrap"><div>
    <div class="kicker">Free course</div><h1>${esc(C.title)}</h1><p>${esc(C.subtitle)}</p>
@@ -24,9 +24,9 @@ function landing(){
    <a class="btn" href="#/learn/${next.id}">${doneParts()?'Continue with':'Start with'} part ${next.n}</a></div>
    <div class="preview" onclick="location.hash='#/learn/${parts[0].id}'"><video muted preload="metadata" playsinline src="${all[0].video}#t=6" style="width:100%;height:100%;object-fit:cover;display:block"></video><div class="play"><div class="playc"></div></div></div></div></section>
   <section class="sec"><div class="wrap"><div class="card"><h2>What you'll learn</h2><ul class="outs">${C.outcomes.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div></div></section>
-  <section class="sec curr"><div class="wrap"><h2>Course content</h2><div style="color:var(--mut);margin:-8px 0 14px">Five documents, ${all.length} chapters, ${videoCount} video lessons</div>
+  <section class="sec curr"><div class="wrap"><h2>Course content</h2><div style="color:var(--mut);margin:-8px 0 14px">${parts.length} documents, ${all.length} chapters, ${videoCount} video lessons</div>
   ${parts.map(p=>`<a class="l big" href="#/learn/${p.id}"><span class="num">${p.n}</span><span class="t"><b>${esc(p.title)}</b><div class="dd">${esc(p.blurb)}</div></span><span class="d">${p.chapters.length} chapters${mins(p)?' · '+mins(p)+' min video':''}</span></a>`).join('')}</div></section>
-  <section class="sec"><div class="wrap"><div class="card"><h2>About this course</h2><p style="color:#cfd3dc;margin:0">The guide is five documents, one per part, and every chapter keeps its number, so chapter 20 is still chapter 20. Chapters 1 to 16 each have a short narrated video; every chapter has runnable Python in the same repository, so you can read, watch, then try the code.</p></div></div></section>`;
+  <section class="sec"><div class="wrap"><div class="card"><h2>About this course</h2><p style="color:#cfd3dc;margin:0">The guide is ${parts.length} documents, one per part, and every chapter keeps its number, so chapter 20 is still chapter 20. Chapters 1 to 16 each have a short narrated video; every chapter has runnable Python in the same repository, so you can read, watch, then try the code.</p></div></div></section>`;
   progress();
 }
 
