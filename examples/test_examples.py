@@ -1420,6 +1420,65 @@ def test_training_budget_arithmetic():
     assert tb.flops(moe) == tb.flops(dense)
 
 
+def test_distill_budget_costs_and_intervals():
+    import distill_budget as db
+
+    lo, hi = db.wilson(0, 10)
+    assert lo == 0.0 and 0.0 < hi < 0.35
+    lo, hi = db.wilson(10, 10)
+    assert 0.65 < lo < 0.75 and hi == 1.0
+    # a tiny eval set cannot separate a big difference
+    assert not db.separates(55, 60, 22, 30)
+    # a large one can
+    assert db.separates(804, 880, 109, 150)
+
+    assert abs(db.TEACHER.cost_per_call() - (1800 * 1.0 + 120 * 5.0) / 1e6) < 1e-12
+    assert abs(db.TEACHER.label_cost(1000) - 2.4) < 1e-9
+
+    costs = db.one_off_costs(db.TEACHER, 1000, train_gpu_hours=2.0, gpu_price=0.5, eval_calls=0)
+    assert abs(costs["labels"] - 2.4) < 1e-9
+    assert abs(costs["training"] - 1.0) < 1e-9
+    assert costs["evaluation"] == 0.0
+    assert abs(costs["total"] - 3.4) < 1e-9
+
+    saving = db.saving_per_decision(db.TEACHER, db.STUDENT)
+    assert 0 < saving < db.TEACHER.cost_per_call()
+    assert db.break_even_decisions(3.4, saving) > 0
+    assert db.break_even_decisions(3.4, 0) == float("inf")
+
+
+def test_instruction_file_cost_and_score():
+    import instruction_file as inf
+
+    assert abs(inf.tokens("abcd" * 25) - 25.0) < 1e-9
+    assert inf.run_cost(0) == 0.0
+    assert inf.run_cost(1000, turns=2) > inf.run_cost(1000, turns=1) > 0
+    assert inf.run_cost(1000, turns=10) > inf.run_cost(500, turns=10)
+
+    text = """# Rules
+- Money is Money in integer cents (check: money)
+- Time only from clock.now()
+- Never delete records (check: soft_delete)
+"""
+    rules = inf.parse_rules(text)
+    assert len(rules) == 3
+    assert rules[0].check == "money" and rules[0].verified
+    assert not rules[1].verified
+
+    runs = [{"money": True, "soft_delete": True} for _ in range(10)]
+    runs[0]["soft_delete"] = False
+    rows = inf.score(runs, rules)
+    by_text = {r["rule"].text: r for r in rows}
+    assert by_text["Money is Money in integer cents"]["passes"] == 10
+    assert by_text["Never delete records"]["passes"] == 9
+    assert by_text["Time only from clock.now()"]["rate"] is None
+    assert by_text["Time only from clock.now()"]["lower"] is None
+
+    lower = inf.wilson_lower(10, 10)
+    assert 0.6 < lower < 1.0
+    assert inf.wilson_lower(0, 0) == 0.0
+
+
 if __name__ == "__main__":
     test_basic_chat_runs_without_temperature()
     test_calculate_accepts_arithmetic()
@@ -1471,5 +1530,7 @@ if __name__ == "__main__":
     test_containment_drill_egress_and_report()
     test_spec_decode_acceptance_and_batch()
     test_training_budget_arithmetic()
+    test_distill_budget_costs_and_intervals()
+    test_instruction_file_cost_and_score()
     print("ALL TESTS PASSED")
 
