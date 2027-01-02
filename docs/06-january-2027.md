@@ -1,13 +1,15 @@
 # Part 6 · January 2027
 
-Two chapters on the arithmetic behind the January 2027 headlines: how a small draft model makes a big one answer sooner, and why that win disappears under load; then what a frontier training run actually costs once you turn parameters and tokens into chip-hours and dollars.
+Four chapters on the arithmetic behind the January 2027 headlines: how a small draft model makes a big one answer sooner and why that win disappears under load; what a frontier training run costs once you turn parameters and tokens into chip-hours and dollars; how to distil a frontier model's behaviour into one you can afford to serve; and what an agent's instruction file is actually worth.
 
-**2 chapters, written only · code in [`examples/06-january-2027/`](../examples/06-january-2027/)**
+**4 chapters, written only · code in [`examples/06-january-2027/`](../examples/06-january-2027/)**
 
 | # | Chapter | Video |
 | --- | --- | --- |
 | 48 | [Speculative decoding: fifteen guesses and one check](#ch48) | - |
 | 49 | [What a training run costs: chip-hours, MFU and the $7.5M model](#ch49) | - |
+| 50 | [Distillation: iterate on the big model, serve the small one](#ch50) | - |
+| 51 | [Instruction files: what the agent reads before it starts](#ch51) | - |
 
 ---
 
@@ -235,6 +237,183 @@ Four things transfer:
 - The Deploy Log, week of 28 December 2026 to 3 January 2027 (deployedbyai.com/log/week/2026-W53/): River-1-Base on OpenRouter at $1 and $5 per million input and output tokens
 - Hoffmann et al., "Training Compute-Optimal Large Language Models" (papers.nips.cc/paper/2022): the equal scaling of model size and tokens, and Chinchilla's 70B parameters on 1.4T tokens
 - Chapters 6, 18, 23, 28 and 44 of this guide: fine-tuning decisions, memory arithmetic for serving, caching, routing, and output tokens as the bill
+
+---
+
+<a id="ch50"></a>
+## 50. Distillation: iterate on the big model, serve the small one
+
+*A frontier model is a good place to work out what you want and a bad place to run it. Record the decisions it makes on real traffic, train a small model on those, and check the result against the teacher's own inconsistency rather than against your hopes.*
+
+> **Code:** [`distill_budget.py`](../examples/06-january-2027/distill_budget.py)
+
+Chapter 28 routed between models by price and capability. Chapter 6 said fine-tuning teaches behaviour rather than facts. This chapter is where those two meet: you pick the behaviour on a large model, then move it to a small one so the behaviour gets cheap enough to run on every request.
+
+Two papers from this winter make the case with numbers.
+
+### The two-phase lifecycle
+
+The first, "Iterate on an LLM, Serve on an SLM", describes a pattern that most teams arrive at by accident and rarely do deliberately:
+
+1. **Iterate in prompt space on a frontier model, against live traffic.** Every request and every answer is recorded.
+2. **When the behaviour stops changing, distil the recorded behaviour** into a small model with supervised fine-tuning.
+
+The ordering matters. Distilling a prompt you have not tuned copies your mistakes at scale. Distilling recorded production traffic copies the decisions you actually shipped, including the input distribution your users actually send, which synthetic data never quite matches.
+
+Their worked case is a scheduling agent for home-care agencies: one yes/no safety decision per caregiver-shift pair, on GPT-5.4-nano, with a LoRA-tuned Qwen3-8B as the student.
+
+### The teacher's noise floor
+
+Before the student's score means anything, you need the teacher's own repeatability. Re-run the teacher on its own recorded prompts and it agreed with itself 72.7% of the time.
+
+That number is the ceiling on what a student can learn from single samples. A student trained on one answer per prompt is being taught a noisy label, and no amount of training removes the noise. It also reframes the comparison: a student that agrees with the recorded decisions 91.3% of the time is not 91.3% as good as a perfect teacher. It is more consistent than the teacher it learned from.
+
+| Measurement | Teacher floor | Base 8B, zero-shot | Tuned 4B | Tuned 8B |
+| --- | --- | --- | --- | --- |
+| Agreement with recorded decisions | 0.727 | 0.774 | 0.863 | 0.913 |
+| Malformed outputs | 0 | 203 (23%) | 106 (12%) | 0 |
+| False reject rate, on decisions the team approved | 0.305 | 0.236 | 0.091 | 0.011 |
+| False approve rate, on decisions the team rejected | 0.218 | 0.208 | 0.231 | 0.232 |
+
+Read the last two rows as a business table, not a model table. A false reject sends a shift to a human scheduler; a false approve sends a caregiver somewhere they should not go. The tuned 8B cut false rejects from 30.5% to 1.1% while holding false approves roughly level. The base model was already "77% agreement", which sounds fine and would have been the wrong thing to ship.
+
+When the student and the recorded decisions disagreed, a blinded professional scheduler sided with the student 48 times and with the recording 29 times. The recording is not ground truth either. It is one teacher's answer, on one day.
+
+### What the small model buys
+
+The paper reports roughly 5 to 40 times cheaper inference for small models on narrow, repetitive subtasks, and about 2.5 times lower median latency for the tuned 8B in their deployment.
+
+Those ranges are wide because the win depends on how narrow the task is. A decision that needs a paragraph of context and a yes/no answer is the best case: short output, fixed input shape, no long reasoning chain. A task that needs the model to explore gets much less.
+
+The honest way to state it: distillation moves a task from "cost scales with how smart the model is" to "cost scales with how many decisions you make".
+
+### The bill, in both directions
+
+Three costs, and only one of them is usually counted:
+
+- **Labels.** Running the teacher over recorded traffic. In the paper's case, 11,600 decisions. At an illustrative $1 per million input tokens and $5 per million output tokens, with about 1,800 input and 120 output tokens per decision, that is under $30.
+- **Training.** A LoRA run on a few thousand examples is hours on one GPU, not a cluster.
+- **Evaluation.** The one that decides whether you ship, and the one teams skip. You need enough labelled cases to separate 0.91 from 0.86, and the teacher's own noise floor to compare against.
+
+Against that, the saving is per request, forever. The break-even is usually a few days of traffic, which is why the pattern spread.
+
+### Distillation also repairs what quantization breaks
+
+The second paper is a different use of the same tool. Quantizing a model to INT4 is supposed to make it cheaper, but it can also change how much it writes: more tokens per solved problem can eat the saving. A rank-16 adapter distilled from the BF16 original, trained for about twelve minutes on one RTX 4090 over 512 self-generated reasoning traces, restored token-cost parity on GSM8K (paired cost ratio 1.011, inside a plus or minus 5% equivalence band) at half a point of pass@1.
+
+The paper is careful about its boundaries, and so should you be: the recipe did not reproduce on MATH-500, a second model family served as a negative control, and one family needed the stop-token term rather than distillation alone. "Distillation repairs quantization" is not the claim. "Distillation repairs a specific inflation, on a specific workload, measured against a specific baseline" is.
+
+### What distillation will not do
+
+- **It does not add knowledge.** The student learns the teacher's behaviour on the distribution you recorded. Ask it something outside that distribution and you get a confident small model with no idea.
+- **It does not beat the noise floor.** If the teacher is inconsistent on your inputs, the student inherits the inconsistency in a form you can no longer debug by reading a prompt.
+- **It does not stay correct when traffic shifts.** Chapter 34's drift monitoring applies with more force here: a distilled model has no prompt to adjust, only weights that were right for last quarter's inputs.
+- **It does not remove the big model.** You still need it for the long tail, which is chapter 28's routing problem, and for re-labelling when the behaviour changes.
+
+### Try it
+
+`examples/06-january-2027/distill_budget.py` runs offline. It prices the teacher labels for a set of recorded decisions, prices training and evaluation, computes the monthly saving and the break-even, and puts Wilson bounds on the agreement rates so you can see whether 0.913 over 880 cases is really better than a 0.727 teacher. Change the decision volume and watch the break-even move; shrink the eval set and watch the intervals overlap.
+
+### Check yourself
+
+1. Why distil recorded production traffic instead of synthetic examples generated from your prompt?
+2. The teacher agrees with itself 72.7% of the time. What does a student at 91.3% agreement tell you, and what does it not tell you?
+3. Which of the three costs is most often skipped, and what does skipping it let you ship?
+4. Your distilled model is 0.3 points worse on the eval set and 8 times cheaper. What else do you need before you switch traffic?
+
+### Sources (checked 2 January 2027)
+
+- "Iterate on an LLM, Serve on an SLM" (arxiv.org/abs/2610.14576, October 2026): the two-phase prompt-then-distil lifecycle, 5 to 40 times cheaper inference for small models on narrow subtasks, the LoRA-tuned Qwen3-8B on 11.6k recorded decisions at 0.913 agreement, the teacher's 72.7% self-agreement on a 150-case subsample, the malformed-output and false-approve/false-reject table, the blinded scheduler preferring the student 48 to 29, and roughly 2.5 times lower median latency
+- "Inflation-Aware Quantization: Restoring INT4 Reasoning Token-Cost Parity with Distillation" (zenodo.org/records/22734565, September 2026): the rank-16 adapter distilled from the BF16 teacher in about twelve minutes on one RTX 4090, GSM8K paired cost ratio 1.011 within a plus or minus 5% equivalence band, a half-point pass@1 difference, and the stated boundaries including MATH-500 and the negative-control family
+- Chapters 6, 28 and 34 of this guide: fine-tuning, routing and fallbacks, and drift monitoring
+
+---
+
+<a id="ch51"></a>
+## 51. Instruction files: what the agent reads before it starts
+
+*One developer ran 72 agent tasks with instruction files of 0, 12, 40 and 200 lines. With no file the agents followed under half the rules; with any file they followed all of them; and the 200-line file cost 41 to 50% more per task. What that says about the file you keep adding to.*
+
+> **Code:** [`instruction_file.py`](../examples/06-january-2027/instruction_file.py)
+
+Chapter 16 covered reviewing code an agent wrote. Chapter 19 covered what goes in the context window. This chapter is about the smallest, most neglected input to both: the file at the root of your repository that tells the agent how your project works. `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, whatever your tool calls it.
+
+On 1 January 2027 a developer published an experiment worth more than most of the advice written about these files. He built a small Python package with twelve conventions no model could guess: money as integer cents in a `Money` type, a clock module instead of `datetime.now()`, soft deletes, integer basis points for rates. Then he ran a real agent (`claude -p`, Claude Code 2.1.302) on three tasks, twice each, on two models, against six versions of the rules file: none, 12 lines, 40 lines, and 200 lines with the key rules at the top, in the middle and at the end.
+
+72 scored runs. Total cost, $1.96.
+
+### What the file is worth
+
+| Version | Runs passing every check |
+| --- | --- |
+| No file | 0 of 12 |
+| 12 lines | 12 of 12 |
+| 40 lines | 12 of 12 |
+| 200 lines, rules at top | 12 of 12 |
+| 200 lines, rules in the middle | 12 of 12 |
+| 200 lines, rules at the end | 12 of 12 |
+
+Without a file, both models followed less than half the rules: 46% for Sonnet, 43% for Haiku. The misses were not random. Every run without a file found `Money.apply_rate()` on its own and then assumed `rate` was a percentage from 0 to 100, when the API sends 1250 for 12.5%. Three of four called `store.delete()`, which exists, works, and is the one thing the team says never to do.
+
+That is the failure mode the file fixes: not ignorance of the code, but a reasonable guess about a convention the code does not state.
+
+### What length costs
+
+Length did not hurt compliance in these runs. It cost money:
+
+| | 12 lines | 40 lines | 200 lines |
+| --- | --- | --- | --- |
+| Sonnet input tokens per run | 31,076 | 37,354 (+20%) | 51,530 (+66%) |
+| Sonnet cost per run | $0.043 | $0.044 (+2%) | $0.061 (+41%) |
+| Haiku input tokens per run | 32,216 | 40,463 (+26%) | 56,723 (+76%) |
+| Haiku cost per run | $0.0031 | $0.0034 (+12%) | $0.0046 (+50%) |
+
+A 1,900-word file added about 20,000 input tokens to every run, because the file is not read once: it is in context on every turn, and these runs took 10 to 13 turns. Prompt caching softened the bill (cost grew less than tokens) without making it free.
+
+At $0.02 a run, that is noise. For a team running agents all day, 41 to 50% on every task for rules that changed nothing is a real line item. And the cost is the visible part.
+
+### The quiet failure
+
+In 36 runs with the 200-line file, the agent touched no file outside the package, but one run also skipped the changelog entry, which no check covered. The rules the test checked were followed. The rules nobody checked, the author cannot vouch for.
+
+That is the property that makes long instruction files risky: a rule that is not tested is indistinguishable from a rule that is ignored. The file reads as a specification and behaves as a suggestion.
+
+### Cutting the file with a run that has none
+
+The most useful column in the experiment is "no file". Whatever the agent gets right on its own is a rule you can delete:
+
+1. **Cut what the code already shows.** `clock.now()` was found 8 times out of 8 without any file. A module with the right name is its own documentation.
+2. **Cut the defaults.** "Standard library only" was followed 12 of 12 times with no file. Modern models do not add dependencies to a small package unless asked.
+3. **Move process rules out.** Git conventions, PR templates, deploy windows. They cost tokens on every turn and did not change what the agent did. They belong in the place a human would look.
+4. **Keep the dangerous rules first anyway.** Position made no difference at 200 lines in this test, but the author still puts the rules that cause damage first, for the humans reading the file.
+
+### Give the file an owner and a test
+
+The same week, another developer audited the nine instruction files steering agents across his repository. None of them listed an owner.
+
+Two practices follow, and neither is expensive:
+
+- **Every rule gets a check or a deletion.** If a rule matters, there is a test, a lint rule or a fixture that fails when it is broken. If it cannot be checked, it is a note, and notes go in a document the agent reads when relevant.
+- **The file gets a review like code.** An owner, a diff, a reason for each line. It is the highest-leverage file in the repository per byte, and usually the only one nobody reviews.
+
+And treat any measured compliance number honestly. 36 runs at 100% cannot rule out a failure rate near 8% per run (the rule of three). The experiment is a strong signal, not a guarantee, which is exactly why the checks belong in CI rather than in your confidence.
+
+### Try it
+
+`examples/06-january-2027/instruction_file.py` runs offline. It loads a rules file, estimates its token cost per turn and per run at a given turn count and price, compares three file lengths the way the experiment did, scores a set of recorded runs per rule with Wilson bounds, and flags every rule that has no check attached. Delete a rule that the code enforces and watch the token bill fall; remove a check and watch the rule move into the unverified column.
+
+### Check yourself
+
+1. Why does a 1,900-word file cost 20,000 input tokens a run rather than 2,500?
+2. The agent followed every tested rule at 200 lines and skipped an untested one. What do you change first?
+3. Which three kinds of rule can usually be deleted, and what do you replace them with?
+4. Your file has been growing for a year. What is the cheapest experiment that tells you what to cut?
+
+### Sources (checked 2 January 2027)
+
+- "Does a Longer AGENTS.md Help? I Tested 0, 12, 40 and 200 Lines", HackerNoon, 1 January 2027 (hackernoon.com/does-a-longer-agentsmd-help-i-tested-0-12-40-and-200-lines): 6 versions, 3 tasks, 2 runs, 2 models, 72 scored runs at $1.96 total on Claude Code 2.1.302 with claude-sonnet-5-5 and claude-haiku-5-5, the pass table, 46% and 43% rule compliance with no file, the token and cost table at 12, 40 and 200 lines, the changelog rule that was skipped, the rule-of-three caveat on 36 runs, and the cutting advice; raw runs at github.com/turman17/agents-md-length-experiment
+- "Developer audits nine prompt files in his repo", Dev.to, January 2027, as summarised in the AI News Recap for week 53 of 2026 (dailyai.report/week/2026-W53): nine instruction files steering agents across one repository, none with an owner field, and the author's report that the AGENTS.md files were violated most often
+- Chapters 16 and 19 of this guide: reviewing AI-written code, and context engineering
 
 ---
 

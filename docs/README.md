@@ -1,6 +1,6 @@
 # The guide in six documents
 
-The course is six documents, one per part, instead of forty-nine separate files. Each document holds its chapters in order, numbered, so nothing about the reading order changed: chapter 20 is the fourth chapter of part 3, and its heading still says 20.
+The course is six documents, one per part, instead of fifty-one separate files. Each document holds its chapters in order, numbered, so nothing about the reading order changed: chapter 20 is the fourth chapter of part 3, and its heading still says 20.
 
 | Part | Chapters | What it covers |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ The course is six documents, one per part, instead of forty-nine separate files.
 | [3. In production](03-in-production.md) | 19-31 | Context engineering, agentic RAG, computer use, tracing, caching, memory, testing agents, durable runs, structured outputs, routing, multi-agent systems, human approval and data privacy. |
 | [4. Evaluation and safety](04-evaluation-and-safety.md) | 32-39 | Retrieval and online evaluation, documents into data, red-teaming, tool design, sandboxing, agent identity and synthetic test data. |
 | [5. December 2026 frontier](05-frontier-2026.md) | 40-47 | Oversight at the moment of action, decision models, looped models, always-on agent fleets, the thinking bill, full-duplex voice, managed agent runtimes and containment. |
-| [6. January 2027](06-january-2027.md) | 48-49 | Speculative decoding, and what a training run costs. |
+| [6. January 2027](06-january-2027.md) | 48-51 | Speculative decoding, what a training run costs, distillation, and instruction files. |
 
 ## Chapters
 
@@ -75,14 +75,16 @@ The course is six documents, one per part, instead of forty-nine separate files.
 46. [The managed agent runtime](05-frontier-2026.md#ch46)
 47. [Containment](05-frontier-2026.md#ch47)
 
-**Part 6: January 2027 (chapters 48-49)**
+**Part 6: January 2027 (chapters 48-51)**
 
 48. [Speculative decoding](06-january-2027.md#ch48)
 49. [What a training run costs](06-january-2027.md#ch49)
+50. [Distillation](06-january-2027.md#ch50)
+51. [Instruction files](06-january-2027.md#ch51)
 
 ## Chapter anchors
 
-Every chapter keeps a stable anchor, `ch01` to `ch49`, on its heading. A link to a chapter is the document plus the anchor:
+Every chapter keeps a stable anchor, `ch01` to `ch51`, on its heading. A link to a chapter is the document plus the anchor:
 
 - chapter 20: [`docs/03-in-production.md#ch20`](03-in-production.md#ch20)
 - chapter 7: [`docs/01-foundations.md#ch07`](01-foundations.md#ch07)
